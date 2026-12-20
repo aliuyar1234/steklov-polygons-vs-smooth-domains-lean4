@@ -1,0 +1,875 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,letterpaper]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\definecolor{ink}{RGB}{19,67,103}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+  pdftitle={Steklov products distinguish polygons from smooth planar domains},
+  pdfauthor={Ali Uyar}]{hyperref}
+\usepackage{bookmark}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\emergencystretch=2em
+\raggedbottom
+\clubpenalty=8000
+\widowpenalty=8000
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\D}{\mathbb D}
+\newcommand{\HH}{\mathbb H}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Iab}{\mathcal I}
+
+\title{\textbf{Steklov products distinguish polygons\\from smooth planar domains}\\[4pt]
+\large A boundary energy test at one vertex}
+\author{Ali Uyar\\
+\small Independent Researcher, Austria\\
+\small \href{https://orcid.org/0009-0005-7490-8446}{ORCID 0009-0005-7490-8446}
+\quad $\cdot$ \quad \href{https://aliuyar.dev/math/steklov-polygons-vs-smooth-domains/}{aliuyar.dev}}
+\date{20 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For perimeter $2\pi$, the product of the first $2n$ positive Steklov eigenvalues
+divided by $(n!)^2$ tends to one on a smooth simply connected planar domain.
+On every convex polygon we find a fixed deficit from one for arbitrarily
+large $n$. A determinant estimate for harmonic conjugation bounds the energy
+pairing between low and high arclength frequencies. We test this estimate
+with two rational functions whose poles approach a single vertex from outside.
+Two boundary moments obstruct convergence at every angle in $(0,\pi)$.
+This proves Conjecture~6.18 of Dryden, Gordon, Moreno, Rowlett and Villegas-Blas
+for the full unweighted Steklov spectrum. The question for the characteristic
+polynomial alone is separate.
+\end{abstract}
+
+{\small\noindent\textbf{MSC 2020.} 35R30, 35P15, 58J50. \quad
+\textbf{Keywords.} Steklov spectrum, polygon, harmonic conjugation.\par
+\noindent\textbf{Preprint and Lean sources.} \href{https://doi.org/10.5281/zenodo.25440412}{doi:\nolinkurl{10.5281/zenodo.25440412}} \quad $\cdot$ \quad \href{https://github.com/aliuyar1234/steklov-polygons-vs-smooth-domains-lean4}{Lean sources and verification}.\par
+\noindent\textbf{Status.} Lean~4.37.0 checks the theorem unconditionally from the domain hypotheses in the weak distributional $H^1$ formulation (75 files, 10,510 lines, standard axioms only; \texttt{leanchecker --fresh} and Nanoda). Appendix~\ref{sec:scope} describes the formal statements and their proofs. Independent human peer review is pending.\par}
+
+\section{A spectral test for a corner}
+
+For a bounded connected Lipschitz domain $U\subset\R^2$ write
+$0=\sigma_0(U)<\sigma_1(U)\le\sigma_2(U)\le\cdots$, counting multiplicity.
+We use the ordinary Steklov problem on the whole boundary, in its weak form
+\[
+  \int_U \nabla u\cdot\nabla v=\sigma\int_{\partial U} u v\,ds
+  \qquad(v\in H^1(U)),\qquad 0\ne u\in H^1(U).
+\]
+Boundary values here are traces and $ds$ is Euclidean arclength. Our index zero
+corresponds to index one in \cite{dryden}. Let $L_U=|\partial U|$ and put
+\begin{equation}\label{eq:ratio}
+ R_n(U)=\frac{1}{(n!)^2}\prod_{j=1}^{2n}\frac{L_U\sigma_j(U)}{2\pi},
+ \qquad n\ge 0.
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+Let $Q$ be the interior of a bounded convex Euclidean polygon with $q\ge3$
+genuine vertices. Let $U$ be a bounded simply connected planar domain with
+$C^\infty$ boundary. Then $R_n(U)\to1$, whereas there exists $\varepsilon_Q>0$
+such that $R_n(Q)\le1-\varepsilon_Q$ for infinitely many $n$. In particular,
+$\sigma_j(Q)\ne\sigma_j(U)$ for some $j\ge1$.
+\end{theorem}
+
+The last assertion is \cite[Conjecture~6.18]{dryden} in the published numbering.
+The Lipschitz Weyl law \cite[Theorem~1.1]{klp} gives $\sigma_j(U)/j\to\pi/L_U$
+and likewise for $Q$, so equal spectra imply equal perimeters. Scaling by $c>0$
+divides the eigenvalues by $c$ in the weak equation. We normalize to perimeter
+$2\pi$ and write $r_n(\sigma)=\prod_{j=1}^{2n}\sigma_j/(n!)^2$.
+
+To compare with the Dirichlet-to-Neumann map in \cite{dryden}, test first
+with zero-trace functions. Then $u$ is the harmonic extension of its trace
+$f$, and the left side of the weak equation defines $\langle\Lambda f,g\rangle$
+for $g$ the trace of $v$. Thus trace and harmonic extension are inverse linear
+maps between the two eigenspaces, including at zero. We work over $\R$;
+complexification preserves multiplicities since the equation is real.
+
+Dryden et al.\ \cite[Theorem~6.1]{dryden} distinguish triangles and quadrilaterals
+from smooth domains by their Steklov characteristic polynomials. Badalov
+\cite{badalov} reports a proof for pentagons by that method. We use neither
+result. Even one low eigenvalue can affect the limit in \eqref{eq:ratio}.
+Using harmonic conjugation in the spirit of Hersch, Payne and Schiffer
+\cite{hps}, we relate the loss in a volume comparison to an angle between two
+spaces of boundary data. This detects a single vertex for arbitrary side lengths.
+
+The proof ends in Section~\ref{sec:poles}. It uses classical spectral results
+for the Weyl law and the smooth product. Appendix~\ref{sec:collars} derives both
+directly, as in the Lean proof. Appendices~\ref{sec:shift} and~\ref{sec:corner}
+give a second corner test using the Poisson kernel.
+
+\section{The smooth product law}\label{sec:smooth}
+
+\begin{lemma}\label{lem:smooth}
+For $U$ as in Theorem~\ref{thm:main}, normalized to perimeter $2\pi$, put
+$\tau_j=\sigma_j(U)$. Then $r_n(\tau)\to1$.
+\end{lemma}
+
+\begin{proof}
+On a smooth domain, elliptic regularity for the Robin problem makes every
+weak eigenfunction smooth up to the boundary. Green's formula then identifies
+the weak and classical Steklov eigenspaces in both directions.
+The smooth compact boundary has one component by simple connectivity. The
+ordered model spectrum of \cite[Theorem~1.4]{gpps} is thus $0,1,1,2,2,\ldots$,
+the spectrum of the unit disk $\D$. With $d_j=1+\lfloor j/2\rfloor$ for $j\ge0$,
+we have $\tau_{j+1}=d_j+O((1+j)^{-M})$ for every $M$. Taking $M=4$ gives
+\begin{equation}\label{eq:paired}
+  \sum_{j\ge0} d_j^2\,|\tau_{j+1}-d_j|<\infty.
+\end{equation}
+The Steklov zeta function omits the zero mode. Write
+$Z(z)=\zeta_{\D}(z)-\zeta_U(z)$. The Edward--Wu determinant formula
+\cite{ew} gives $\det'\Lambda_U=L_U=\det'\Lambda_{\D}$ for the two smooth
+Dirichlet-to-Neumann operators. Equivalently, $Z'(0)=0$, since
+$\det'\Lambda=\exp(-\zeta'(0))$ and the derivatives are real. See also
+\cite[Section~1, in particular (1.2)]{js} for the entire continuation of the difference, the
+indexing of the asymptotics and the derivative identity.
+
+For the ordinary product, put $\delta_j=\log\tau_{j+1}-\log d_j$. On $|z|<2$ we have
+\[
+ |d_j^{-z}-\tau_{j+1}^{-z}|=|d_j^{-z}(1-e^{-z\delta_j})|
+ \le d_j^2\,2|\delta_j| e^{2|\delta_j|}.
+\]
+Eventually $d_j,\tau_{j+1}\ge1$, so $|\delta_j|\le|\tau_{j+1}-d_j|$.
+By \eqref{eq:paired} the majorant is summable. The sum agrees with $Z$ for
+$\Re z>1$ in the disk, hence throughout the disk by analytic continuation.
+Differentiating at zero gives
+\[
+  \lim_{n\to\infty}\log r_n(\tau)=
+  \lim_{n\to\infty}\sum_{j=0}^{2n-1}\delta_j=Z'(0)=0,
+\]
+since $\prod_{j=0}^{2n-1}d_j=(n!)^2$. This proves the claim. We make no
+assumption about a zeta determinant on a polygon.
+\end{proof}
+
+\section{Boundary energy on the polygon}\label{sec:space}
+
+Use counterclockwise arclength $s\in\T=\R/(2\pi\mathbb Z)$ on $\partial Q$.
+All boundary data are real. Let $H=H^{1/2}(\T)/\R$ and let $B=L^2_0(\T,ds)$
+denote the mean-zero space. For harmonic extensions $u_f,u_g$ of representatives
+of $f,g\in H$, set
+\[
+   E(f,g)=\int_Q\nabla u_f\cdot\nabla u_g,\qquad \norm{f}_E^2=E(f,f).
+\]
+Changing representatives adds constants and leaves $E$ unchanged. Define
+\[
+ c_k(f)=\frac{1}{2\pi}\int_0^{2\pi}f(s)e^{-iks}\,ds\quad(k\ge1),\qquad
+ q_0(f)=\sum_{k\ge1} k|c_k(f)|^2.
+\]
+The squared $L^2(ds)$ norm of the mean-zero representative equals
+$4\pi\sum_{k\ge1}|c_k(f)|^2$, since $f$ is real. We will use
+\begin{equation}\label{eq:equiv}
+  A_Q^{-1} q_0(f)\le \norm{f}_E^2\le A_Q q_0(f)
+\end{equation}
+with a constant depending only on the fixed polygon.
+
+Here is a direct verification of the trace identification and \eqref{eq:equiv}.
+Translate an interior point to the origin and write $\gamma(s)$ for the
+arclength parametrization. Map $re^{is}\in\overline\D$ to $r\gamma(s)$.
+Convexity gives a homeomorphism. Away from the finitely many vertex rays and
+the origin the differential in the orthonormal polar frame has columns
+$\gamma(s),\gamma'(s)$. Its determinant on each side is the positive distance
+from the origin to that side's supporting line. The differential and its inverse
+are uniformly bounded. Subdividing segments at the rays on either side of the
+map proves the bi-Lipschitz bounds, by continuity also on the rays. The map and
+its inverse therefore transport $H^1$ functions and compare their Dirichlet
+energies by fixed factors. They transport traces in the indicated parameter,
+first for continuous $H^1$ functions and then by density and the Lipschitz trace
+theorem. On the disk the trace space is $H^{1/2}(\T)$ and the minimum energy for
+the given trace is $4\pi q_0(f)$, by the Fourier series of the Poisson extension.
+Comparing the two minima gives \eqref{eq:equiv}. Existence and uniqueness for
+fixed traces also follow by minimizing on an affine translate of $H^1_0(Q)$,
+using Poincar\'e's inequality.
+
+It follows that $(H,E)$ is a real Hilbert space. The trace map $T:H\to B$ that
+selects the mean-zero representative is injective, compact and has dense range:
+truncate the Fourier series and use \eqref{eq:equiv} to bound the squared $L^2$
+tail beyond $k$ by $4\pi A_Q\norm{f}_E^2/(k+1)$. Trigonometric polynomials of
+mean zero lie in the range. Let $\sigma_j=\sigma_j(Q)$.
+
+Testing the weak equation with constants and with $H^1_0$ functions shows
+that a positive eigenfunction has mean-zero trace and is harmonic. The
+remaining equation is
+\begin{equation}\label{eq:weak}
+ E(w,x)=\sigma\ip{Tw}{Tx}_B\qquad(x\in H).
+\end{equation}
+Conversely, take the harmonic extension of $Tw$. Any test function differs
+from the harmonic extension of its mean-zero trace by a constant and an
+$H^1_0$ function, so \eqref{eq:weak} implies the full weak equation. Thus
+$T^*T$ has positive eigenvalues $1/\sigma_j$, including multiplicities. The
+compact spectral theorem gives an energy-orthonormal basis $(w_j)_{j\ge1}$ of
+solutions of \eqref{eq:weak}. By this equation, $v_j=\sqrt{\sigma_j}\,Tw_j$
+are orthonormal in $B$, and
+\begin{equation}\label{eq:singular}
+  T w_j=\sigma_j^{-1/2}v_j.
+\end{equation}
+
+\begin{lemma}\label{lem:stokes}
+There is a real linear isometry $J$ of $(H,E)$ such that for every trigonometric
+polynomial $f$ and every $g\in H$,
+\begin{equation}\label{eq:stokes}
+ E(Jf,g)=\int_0^{2\pi} f'(s)\,(Tg)(s)\,ds.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Take the trace modulo constants of the harmonic function $v$ with
+$\nabla v=((u_f)_y,-(u_f)_x)$. This negative harmonic conjugate exists by simple
+connectivity. It has finite energy and belongs to $H^1(Q)$: truncate $v$ at
+$\pm M$, apply Poincar\'e's inequality with the mean on a fixed interior ball,
+and let $M\to\infty$. The truncations have bounded gradient norms and their
+means on the ball stabilize, so Fatou's lemma gives $v\in L^2$. Rotation of
+gradients preserves energy and the trace class depends linearly on $f$.
+For smooth $u,w$ Stokes' formula with the chosen orientation gives
+\[
+ \int_Q (u_y w_x-u_x w_y)=\int_{\partial Q} w\,du.
+\]
+The left side is continuous on $H^1\times H^1$. The right side is continuous
+there as the pairing of an $H^{1/2}$ trace with a tangential derivative in
+$H^{-1/2}(\T)$. Density of restrictions of smooth functions on a Lipschitz
+domain gives the identity for $u=u_f$, $w=u_g$. For polynomial $f$ this is
+\eqref{eq:stokes}; no pointwise normal derivative at a corner is required.
+\end{proof}
+
+\section{A product bound controls low and high frequencies}\label{sec:angle}
+
+Let $P_n$ retain the arclength Fourier modes $1\le |k|\le n$ and write
+$V_n=P_n H$. Thus $P_0=0$. These are Fourier projections, and we make no
+assumption that they are self-adjoint for $E$. Put $r_n=r_n(\sigma)$.
+
+\begin{proposition}\label{prop:angle}
+For every $n$, $0<r_n\le1$. If $x\in V_n$ and $P_n y=0$, then
+\begin{equation}\label{eq:angle}
+  |E(x,y)|\le \sqrt{1-r_n^2}\,\norm{x}_E\norm{y}_E.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Take $n\ge1$. Use the $2n$ functions
+\[
+   e_{k,c}=\frac{\cos(ks)}{k\sqrt\pi},\qquad
+   e_{k,s}=\frac{\sin(ks)}{k\sqrt\pi},\qquad 1\le k\le n,
+\]
+as a basis $(e_i)$ of $V_n$. Their derivatives $(e_i')$ are orthonormal in $B$.
+By \eqref{eq:stokes}, $Je_i=T^*e_i'$. The Gram matrix
+\[
+  G_{ij}=E(e_i,e_j)=E(Je_i,Je_j)=\ip{TT^*e_i'}{e_j'}_B
+\]
+represents the compression of $TT^*$ to the span of these derivatives. We claim
+\begin{equation}\label{eq:gram}
+  0<\det G\le\prod_{j=1}^{2n}\sigma_j^{-1}.
+\end{equation}
+Indeed, if $d\in B$ is orthogonal to $v_1,\ldots,v_{i-1}$, then by
+\eqref{eq:singular} and Bessel's inequality
+\[
+ \ip{TT^*d}{d}_B=\norm{T^*d}_E^2
+ =\sum_{j\ge i}\sigma_j^{-1}|\ip{d}{v_j}_B|^2\le\sigma_i^{-1}\norm d_B^2.
+\]
+Project $v_1,\ldots,v_{2n}$ into the derivative space and apply Gram--Schmidt
+in this order. Whenever the next projection lies in the span already obtained,
+add any orthogonal unit vector in the space. The resulting basis vector $i$
+is orthogonal to $v_1,\ldots,v_{i-1}$. In this orthonormal basis the diagonal
+entries of the compression are at most $1/\sigma_i$. Hadamard's inequality
+gives the upper bound in \eqref{eq:gram}; positivity holds by independence.
+
+In contrast, the matrix $W_{ij}=E(Je_i,e_j)$ is known exactly. By
+\eqref{eq:stokes} it has, after grouping each pair, the blocks
+$\left(\begin{smallmatrix}0&-1/k\\1/k&0\end{smallmatrix}\right)$.
+For any $E$-orthonormal basis $(b_i)$ of $V_n$ set $M_{ij}=E(Jb_i,b_j)$.
+Writing the columns of the $e_i$ in that basis as a matrix $C$ gives
+$G=C^tC$ and $W=C^t M C$. Consequently
+\begin{equation}\label{eq:det}
+ (n!)^{-2}=\det W=\det G\,\det M,\qquad r_n\le\det M\le1.
+\end{equation}
+The lower bound uses \eqref{eq:gram}; the upper bound holds because Bessel's
+inequality for the orthonormal family $(Jb_i)$ bounds each column norm by one.
+
+Now take $\norm{x}_E=\norm{y}_E=1$ and choose $b_1=x$. By \eqref{eq:stokes}
+the condition $P_n y=0$ makes $y$ orthogonal to $JV_n$ in energy. Appending $y$
+to the family $(Jb_i)$ and applying Bessel to $x$ bounds the squared norm of
+the first column by $1-E(x,y)^2$. Hadamard's inequality now yields
+$r_n^2\le(\det M)^2\le1-E(x,y)^2$. Homogeneity proves \eqref{eq:angle};
+the zero-vector cases and $n=0$ are immediate.
+\end{proof}
+
+For arbitrary $f,g\in H$, define the defect
+$D_k(f,g)=E(P_k f,g)-E(f,P_k g)$. If the four vectors $P_k h,h-P_k h$ for
+$h=f,g$ have energy norms at most $C$, then
+\begin{equation}\label{eq:defect}
+  |D_k(f,g)|\le a_k,\qquad a_k=2C^2\sqrt{1-r_k^2}.
+\end{equation}
+Indeed the low-low terms cancel and \eqref{eq:angle} applies twice.
+
+\section{Two poles approaching one vertex}\label{sec:poles}
+
+Suppose $r_n\to1$. Then $D_n(f,g)\to0$ uniformly on bounded energy balls.
+Indeed for $h=p+q$ with $p=P_n h$, $q=h-P_n h$, \eqref{eq:angle} gives
+\[
+ \norm{h}_E^2\ge (1-\sqrt{1-r_n^2})(\norm{p}_E^2+\norm{q}_E^2).
+\]
+The factor is eventually at least $1/2$, so \eqref{eq:defect} applies with a
+common $C$. We will contradict this uniform convergence.
+
+Set $s=0$ at a vertex $v$ of interior angle $0<\alpha<\pi$ and choose
+$|b|=1$ so that $z\mapsto b(z-v)$ sends the inward bisector to the positive
+real axis. For the counterclockwise parametrization $\gamma$ put
+$w(s)=b(\gamma(s)-v)$ and $u=e^{-i\alpha/2}$. Near zero we have
+\[
+ w(s)=\begin{cases}u s,&s\ge0,\\ \bar u(-s),&s<0.\end{cases}
+\]
+The sector between the rays contains the whole polygon by convexity.
+Thus $\Re w(s)>0$ on $[-\pi,\pi]\setminus\{0\}$. The local formula and
+compactness give $\Re w(s)\ge c|s|$ there for a constant $c>0$.
+
+For $N=1,2,\ldots$ take the holomorphic function and real trace class
+\[
+ F_N(z)=(1+Nb(z-v))^{-3},\qquad x_N=[\Re(F_N\circ\gamma)]\in H.
+\]
+Its only pole lies outside $\overline Q$. We have
+$Jx_N=[-\Im(F_N\circ\gamma)]$ by the Cauchy--Riemann equations. These
+classes have uniformly bounded energy: writing $dA$ for area and changing
+variables to $\xi=Nb(z-v)$ gives
+\[
+ \norm{x_N}_E^2=\int_Q |F'_N|^2\,dA
+ \le 9\int_{\Re\xi\ge0}|1+\xi|^{-8}\,dA(\xi)<\infty.
+\]
+
+For $k\ge1$ put $h_c(s)=\cos(ks)/\sqrt\pi$, $h_s(s)=\sin(ks)/\sqrt\pi$ and
+\[
+ (C_N(k),S_N(k))=\int_{-\pi}^\pi (h_c(s),h_s(s))F_N(\gamma(s))\,ds.
+\]
+These coefficients are complex; $E$ always acts on real classes.
+By \eqref{eq:stokes},
+\[
+ E(h_c,x_N)=E(Jh_c,Jx_N)=k\Im S_N(k),\qquad
+ E(h_s,x_N)=-k\Im C_N(k).
+\]
+The increment $(P_k-P_{k-1})x_N$ equals $h_c\Re C_N(k)+h_s\Re S_N(k)$.
+On expanding the two terms in the defect we get, suppressing $k$ in the
+coefficients,
+\begin{equation}\label{eq:shell}
+ \begin{aligned}
+ d_{N,k}&:=D_k(x_{2N},x_N)-D_{k-1}(x_{2N},x_N)\\
+ &= k\Im\big(C_{2N}S_N-C_NS_{2N}\big).
+ \end{aligned}
+\end{equation}
+In particular there is no complex conjugation in this last expression.
+
+\begin{lemma}\label{lem:moments}
+Along every sequence of positive integers with $N\to\infty$ and $k/N\to0$,
+\begin{equation}\label{eq:moments}
+ NC_N(k)\to A_0:=\frac{\Re(u^{-1})}{\sqrt\pi},\qquad
+ \frac{N^2}{k}S_N(k)\to A_1:=\frac{i\Im(u^{-2})}{\sqrt\pi}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Substitute $t=Ns$ and extend the integrands by zero outside $[-N\pi,N\pi]$.
+The weights multiplying $(1+Nw(t/N))^{-3}/\sqrt\pi$ now read
+$\cos(kt/N)$ and $(N/k)\sin(kt/N)$. They converge to $1,t$, respectively.
+The absolute integrands are bounded by $(1+|t|)(1+c|t|)^{-3}/\sqrt\pi$,
+which is integrable. At each fixed $t$ the expression $Nw(t/N)$ eventually
+equals $ut$ for $t\ge0$ and $-\bar u t$ for $t<0$. Use dominated convergence
+and the two elementary integrals, valid for $\Re u>0$,
+\[
+ \int_0^\infty\frac{dt}{(1+ut)^3}=\frac1{2u},\qquad
+ \int_0^\infty\frac{t\,dt}{(1+ut)^3}=\frac1{2u^2}.
+\]
+The negative half-line adds the conjugate of the first integral and subtracts
+the conjugate of the second. This gives \eqref{eq:moments}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Lemma~\ref{lem:moments} at $N$ and $2N$. Equation~\eqref{eq:shell} gives
+\begin{equation}\label{eq:sign}
+ \frac{N^3}{k^2}d_{N,k}\longrightarrow
+ \Im\left(\frac{A_0 A_1}{2}-\frac{A_0 A_1}{4}\right)
+ =\frac{\cos(\alpha/2)\sin\alpha}{4\pi}>0
+ \qquad (N\to\infty,\ k/N\to0).
+\end{equation}
+For each integer $L\ge1$, uniform convergence of the defects under the
+assumption $r_n\to1$ lets us choose $n\ge1$ so large that
+\[
+ |D_n(x_{2N},x_N)|,\ |D_{2n}(x_{2N},x_N)|<1/(2L^4)
+ \quad\text{for every }N\ge1.
+\]
+Now take $N=Ln$. The sum of $d_{N,k}$ over $n<k\le2n$ is less than
+$1/L^4$. Some such $k$ has $d_{N,k}\le1/(nL^4)$, whence
+\[
+ N\ge L,\qquad k/N\le2/L,\qquad \frac{N^3}{k^2}d_{N,k}\le 1/L.
+\]
+Letting $L\to\infty$ contradicts \eqref{eq:sign}. The upper bound $r_n\le1$
+in Proposition~\ref{prop:angle} now gives a fixed positive deficit infinitely
+often. Lemma~\ref{lem:smooth} and the Weyl law in Section~1 finish the proof.
+\end{proof}
+
+Only the strict sign for this one angle enters the argument. At $\alpha=\pi$
+the right side of \eqref{eq:sign} vanishes, as it must at a straight point.
+
+\appendix
+
+\section{The spectral laws from trial functions}\label{sec:collars}
+
+Here we give the alternative to the spectral citations in Sections~1 and~2.
+On either domain of perimeter $2\pi$, use the notation of
+Sections~\ref{sec:space} and~\ref{sec:angle}, writing $\lambda_j$ for the
+positive eigenvalues, $j\ge1$. The same Hilbert space description and Stokes
+identity hold on the smooth domain: use the smooth trace theorem with its
+bounded right inverse in arclength coordinates, Poincar\'e's inequality modulo
+constants and the proof of Lemma~\ref{lem:stokes}. We make no assumption here
+about the high eigenvalues or the determinant.
+
+\subsection{The energy of a pair of modes}
+
+Index the orthonormal Fourier basis of $B$ by $i=(k,c),(k,s)$ with $k\ge1$,
+and write $k_i=k$. Let $h_i$ be the corresponding cosine or sine divided by
+$\sqrt\pi$, and $z_i\in H$ the element with $Tz_i=h_i$. We claim
+\begin{equation}\label{eq:pair}
+ \norm{z_{k,c}}_E^2+\norm{z_{k,s}}_E^2\le 2k+
+ \begin{cases}O(1)&\text{on the polygon},\\O(k^{-9})&\text{on the smooth domain}.\end{cases}
+\end{equation}
+We give the two real trial functions as a single complex function. On a
+thin inward collar $z=\Psi(s,t)$, $0\le t\le h$, with $\Psi(s,0)=\gamma(s)$,
+take
+\[
+ \pi^{-1/2}e^{iks}a(t),\qquad a(t)=e^{-kt}(1-t^6/h^6),
+\]
+and extend by zero beyond $t=h$. The collars below are bi-Lipschitz, so the
+extension is admissible. Set $p=\Psi_s$, $q=\Psi_t$, $D=\det(p,q)>0$,
+$X=ka(t)$ and $Y=-a'(t)$. The sum of the trial energies, times $\pi$, is
+the integral in $ds\,dt$ of
+\begin{equation}\label{eq:cost}
+ \frac{X^2|q|^2+Y^2|p|^2}{D}
+ =2XY+\frac{|X(p+iq)+(Y-X)p|^2}{D}.
+\end{equation}
+Indeed the two derivatives of the complex trial function are orthogonal as
+real vectors, so the mixed metric term cancels. The first term integrates to
+$2\pi k$ since $2XY=-k(a^2)'$. In both constructions $p,q$ are bounded and
+$D$ is bounded away from zero almost everywhere. Thus the second term is at most
+\[
+ C e^{-2kt}\big(k^2|p+iq|^2+t^{10}\big),
+\]
+where constants may depend on the fixed collar.
+
+For the smooth curve take the finite Taylor expression
+\[
+ \Psi(s,t)=\sum_{j=0}^5\frac{(it)^j}{j!}\gamma^{(j)}(s).
+\]
+At $t=0$ the columns are $\gamma'(s),i\gamma'(s)$, with the second pointing
+inwards. This gives a collar for sufficiently small $h$ by local inversion
+and compactness: a sequence of collisions with depths tending to zero would
+have limiting parameters at the same point of the simple curve, contradicting
+local injectivity there. The local inverse bounds give the global bound by the
+same compactness argument. All but the last tangential term cancel in $p+iq$,
+so $|p+iq|=O(t^5)$. Integrating $(k^2+1)t^{10}e^{-2kt}$ gives $O(k^{-9})$.
+
+For the polygon, choose a large constant $A$ and take
+\[
+ \Psi(s,t)=\frac{\gamma(s+At)+\gamma(s-At)}{2}
+   +i\,\frac{\gamma(s+At)-\gamma(s-At)}{2A}.
+\]
+On any one open side, as long as $[s-At,s+At]$ stays on that side, this is
+$\gamma(s)+it\gamma'(s)$, so $p+iq=0$. In the coordinates at a vertex of
+Section~\ref{sec:poles}, write $r=\cos(\alpha/2)$ and $m=\sin(\alpha/2)$.
+The boundary is locally $r|s|-ims$. For $|s|\le At$ the formula in these
+coordinates becomes $(m+Ar)t-i(m-r/A)s$. Choose $A$ with $Am>r$ at every
+vertex. This middle piece has positive Jacobian, and the two outer pieces
+are rotations. The images of the dividing rays $s=\pm At$ lie strictly
+between the two boundary rays, one on each side of the bisector. The three
+linear pieces therefore map adjacent sectors bijectively onto adjacent
+sectors and agree on their common rays. This gives a local bi-Lipschitz
+collar, and compactness as above gives a single depth $h$. The exceptional
+intervals have total length $O(t)$, so the cost is bounded by integrating
+$C(k^2 t+t^{10})e^{-2kt}$ in $t$. This is $O(1)$. Minimality of harmonic
+extension now proves \eqref{eq:pair} in both cases.
+
+\subsection{Counting by squared inner products}
+
+Define the residual $\mathcal R_i=z_i-k_i T^*h_i$. By \eqref{eq:stokes},
+$k T^*h_{k,c}=Jz_{k,s}$ and $k T^*h_{k,s}=-Jz_{k,c}$. Hence for either index
+at frequency $k$,
+\[
+ \norm{\mathcal R_i}_E^2=\norm{z_{k,c}}_E^2+\norm{z_{k,s}}_E^2-2k.
+\]
+Write $p_{ij}=\ip{h_i}{v_j}_B$ and $e_{ij}=E(\mathcal R_i,w_j)$. The row and column
+sums of $p_{ij}^2$ are one: both families in $B$ are complete by Fourier
+theory and the density of $T(H)$, respectively. Equations~\eqref{eq:weak}
+and~\eqref{eq:singular} give
+\begin{equation}\label{eq:residual}
+ E(z_i,w_j)=\sqrt{\lambda_j}\,p_{ij},\qquad
+ \sqrt{\lambda_j}\,e_{ij}=(\lambda_j-k_i)p_{ij}.
+\end{equation}
+By Parseval and \eqref{eq:pair},
+\begin{equation}\label{eq:weights}
+ \sum_{i,j}k_i^{-2}e_{ij}^2<\infty\quad\text{on both domains},\qquad
+ \sum_{i,j}k_i^2 e_{ij}^2<\infty\quad\text{on the smooth domain}.
+\end{equation}
+
+For the Weyl law fix $0<\epsilon<1/4$ and let $M\to\infty$. If
+$\lambda_M\le(1/2-\epsilon)M$, set $n=\lfloor(1/2-\epsilon/2)M\rfloor$.
+The rectangle $j\le M$, $k_i>n$ has $p_{ij}^2$-mass at least $M-2n$.
+There $k_i-\lambda_j\ge c_\epsilon k_i$, so by \eqref{eq:residual} the mass is
+bounded above by $C_\epsilon M\sum_{k_i>n,j}k_i^{-2}e_{ij}^2=o(M)$.
+This contradicts $M-2n\ge\epsilon M$ for large $M$. Conversely, if
+$\lambda_M\ge(1/2+\epsilon)M$, take $n=\lfloor(1/2+\epsilon/2)M\rfloor$.
+On $j\ge M$, $k_i\le n$, we have $\lambda_j-k_i\ge c_\epsilon\lambda_j$,
+so $\lambda_j/(\lambda_j-k_i)^2\le C_\epsilon/M\le C_\epsilon M/k_i^2$.
+Now the mass is at least $2n-(M-1)\ge\epsilon M-1$ but at most
+$C_\epsilon M\sum_{j\ge M}\sum_i k_i^{-2}e_{ij}^2=o(M)$, again impossible
+for large $M$. We conclude $\lambda_M/M\to 1/2$.
+
+On the smooth domain, $|\lambda_j-k_i|\ge 1/2$ implies
+$\lambda_j/(\lambda_j-k_i)^2\le 4k_i+2\le 6k_i^2$. Thus \eqref{eq:weights}
+makes the total $p_{ij}^2$-mass of these entries finite. It follows that
+eventually
+\begin{equation}\label{eq:gap}
+ \lambda_{2n}<n+1/2<\lambda_{2n+1}.
+\end{equation}
+Indeed failure on the left forces at least unit mass on $k_i\le n$, $j\ge2n$;
+failure on the right forces at least unit mass on $k_i>n$, $j\le2n+1$.
+In each case this is a tail of the finite mass just estimated. For
+$j=2m-1,2m$ large, \eqref{eq:gap} places $\lambda_j$ within $1/2$ of $m$.
+The two rows at $m$ then carry at least half of column $j$'s mass. Summing
+the squares in \eqref{eq:residual} over those rows gives
+$(\lambda_j-m)^2/2\le \lambda_j\,O(m^{-9})=O(m^{-8})$.
+
+\subsection{The reverse determinant bound}
+
+Still on the smooth domain, use the bases $(b_i)$ and $(e_i)$ and the
+change of basis $C$ from Proposition~\ref{prop:angle}. The primitives $e_i$
+there are $z_i/k_i$. Let $A_{ji}=E(w_j,b_i)$ for $j\le2n$. Then
+$(AC)_{ji}=\sqrt{\lambda_j}p_{ij}/k_i$. The corresponding square submatrix
+of $(p_{ij})$ is a contraction. Using $\det G\ge(n!)^{-2}$ from
+\eqref{eq:det}, we get
+\[
+ (\det A)^2\det G\le\frac{\prod_{j=1}^{2n}\lambda_j}{(n!)^4},
+ \qquad (\det A)^2\le r_n(\lambda)\le1.
+\]
+The eigenvalues of $A^tA$ lie in $[0,1]$. Bounding one minus their product
+by the sum of their deficits and using Parseval yields
+\begin{align*}
+ 1-r_n(\lambda)&\le 1-(\det A)^2\le\operatorname{tr}(I-A^tA)
+  =\sum_{j>2n}\sum_{i=1}^{2n}E(w_j,b_i)^2\\
+ &\le \lambda_1^{-1}\sum_{j>2n}\sum_{k_i\le n}E(w_j,z_i)^2.
+\end{align*}
+For the last inequality, a unit vector $f=\sum a_i z_i$ in $V_n$ satisfies
+$\sum a_i^2=\norm{Tf}_B^2\le1/\lambda_1$. Apply Cauchy--Schwarz to
+$E(w_j,f)$ and take the supremum over such $f$. In the last sum,
+\eqref{eq:gap} gives $\lambda_j/(\lambda_j-k_i)\le 1+2k_i\le3k_i$.
+Thus \eqref{eq:residual} bounds each squared entry by $9k_i^2 e_{ij}^2$.
+The second series in \eqref{eq:weights} has vanishing tails, proving
+$r_n(\lambda)\to1$. Together with the order-four estimate just proved, the
+series argument in Section~\ref{sec:smooth} now gives $Z'(0)=0$ without
+using a determinant theorem.
+
+\section{Symmetric shifts of concentrating data}\label{sec:shift}
+
+The average of two opposite translations acts by a scalar on each sine-cosine
+pair. This lets us test the sharp cutoff estimate at the scale of one vertex.
+Put the origin of arclength at a vertex of $Q$. Fix a nonnegative function
+$\rho\in C_c^\infty((0,1))$ of integral one, extended by zero. For integers
+$\ell\ge0$, $N\ge1$ let $L=\ell+1$ and take the $2\pi$-periodizations of
+\begin{equation}\label{eq:bumps}
+  F_a(s)=L\rho\big(L(Ns-a)\big),\qquad G_b(s)=L\rho\big(L(-Ns-b)\big).
+\end{equation}
+We use their classes in $H$. In integrals with disjoint supports we always
+use these original representatives. The two central functions and their
+symmetric translates are
+\begin{equation}\label{eq:trans}
+ f=F_2,\qquad g=G_1,\qquad u=\tfrac12(F_3+F_1),\qquad v=\tfrac12(G_2+G_0).
+\end{equation}
+In particular $u(s)=(f(s+1/N)+f(s-1/N))/2$, and likewise for $v,g$.
+
+\begin{lemma}\label{lem:wave}
+If $r_n\to1$, then for each fixed $\ell$ the functions in \eqref{eq:trans} satisfy
+\begin{equation}\label{eq:wave}
+  E(u,g)-E(f,v)\longrightarrow 0\qquad(N\to\infty).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $h=f,g$, a change of variables gives
+$\norm{h}_2^2=L\norm{\rho}_2^2/N$ for the original representative and
+$\norm{h'}_2^2=L^3N\norm{\rho'}_2^2$. The translates in the periodization
+do not overlap. With $M_\ell=\max(L\norm{\rho}_2^2,L^3\norm{\rho'}_2^2)/(2\pi)$,
+retaining just the positive frequencies in Parseval's identity gives
+\begin{equation}\label{eq:sizes}
+ \sum_{k\ge1}|c_k(h)|^2\le M_\ell/N,\qquad
+ \sum_{k\ge1} k^2 |c_k(h)|^2\le M_\ell N.
+\end{equation}
+Translation by $\pm 1/N$ multiplies $c_k$ by $e^{\pm ik/N}$, so $u,v$ have
+coefficients $\cos(k/N)c_k(f),\cos(k/N)c_k(g)$ respectively. Since
+$k\le N+k^2/N$, \eqref{eq:equiv} and \eqref{eq:sizes} bound the energy norms
+of $h$, $P_j h$ and $h-P_j h$ uniformly in $j,N$ by $C=\sqrt{2A_Q M_\ell}$.
+Also, for each integer $m\ge1$ and $K=m^2N$,
+\begin{equation}\label{eq:tail}
+ \norm{u-P_Ku}_E,\ \norm{v-P_Kv}_E\le C/m,
+\end{equation}
+using $k\le k^2/K$ for $k>K$. The constants may depend on $\ell$.
+
+Write $D_k=D_k(f,g)$ and $b_k=\cos(k/N)$. Summing the shell contributions
+$b_k(D_k-D_{k-1})$ from $k=1$ through $K$, with $D_0=0$, gives
+\[
+ E(P_Ku,g)-E(f,P_Kv)= b_K D_K+\sum_{k=0}^{K-1}(b_k-b_{k+1})D_k.
+\]
+Since $|b_k-b_{k+1}|\le1/N$, \eqref{eq:defect} and \eqref{eq:tail} imply
+\begin{equation}\label{eq:cesaro}
+ |E(u,g)-E(f,v)|\le a_{m^2N}+\frac1N\sum_{k=0}^{m^2N-1}a_k+\frac{2C^2}{m}.
+\end{equation}
+For fixed $\ell,m$ the first term tends to zero and the second is $m^2$ times a
+Ces\`aro mean of a null sequence. Then let $m\to\infty$. In particular this
+argument needs no rate of convergence for $r_n$ and allows $f,g$ to vary with $N$.
+\end{proof}
+
+\section{The energy across a vertex}\label{sec:corner}
+
+Let $\alpha\in(0,\pi)$ be the interior angle at $s=0$ and put $p=\pi/\alpha>1$.
+Translate and rotate the polygon so that near the vertex it is the sector
+$0<\arg z<\alpha$, with the outgoing side the positive real ray. For small
+$r,t>0$, arclengths $r,-t$ correspond to $r,t e^{i\alpha}$.
+
+\begin{lemma}\label{lem:limit}
+For $1\le a\le3$ and $0\le b\le2$, along any integers $N,\ell\to\infty$,
+\begin{equation}\label{eq:limit}
+ -\pi E(F_a,G_b)\longrightarrow
+ K_p(a,b):=\frac{p^2 a^{p-1} b^{p-1}}{(a^p+b^p)^2}.
+\end{equation}
+In particular $K_p(2,0)=0$.
+\end{lemma}
+
+\begin{proof}
+Choose a conformal map $\Phi:Q\to\HH$ onto the upper half-plane. The Riemann
+mapping and Carath\'eodory theorems give a homeomorphism of the closures in
+the sphere, so we may arrange $\Phi(0)=0$ with the preimage of infinity away
+from this vertex. In a small upper half-disk, $h(w)=\Phi(w^{1/p})$ takes real
+boundary values on the diameter. Schwarz reflection extends $h$ holomorphically
+across the diameter, including zero. The extension is injective: the two open
+halves map to opposite half-planes and the boundary map is injective. Thus
+$h'(0)\ne0$, and it is real positive since $h$ maps the upper half into $\HH$.
+Rescale $\Phi$ by a positive constant to make $h'(0)=1$. Fix a small closed
+real interval around zero on which $h'>0$. Extend the real restriction of
+$h$ by the two tangent lines at the endpoints. This gives a strictly
+increasing $C^1$ function on $\R$. Write
+\[
+ A(x)=h(x)/x\quad(x\ne0),\qquad A(0)=1.
+\]
+Both $A$ and $h'$ are continuous, positive, and equal to one at zero.
+Only their germs at zero will matter.
+
+For smooth compactly supported real data $F,G$ on $\R$ with disjoint supports,
+the half-plane energy of their Poisson extensions is
+\begin{equation}\label{eq:poisson}
+  -\frac1\pi\int_{\R^2}\frac{F(\xi)G(\eta)}{(\xi-\eta)^2}\,d\xi\,d\eta.
+\end{equation}
+Indeed, differentiate the Poisson kernel
+$y/(\pi((\xi-\eta)^2+y^2))$ in the outward direction $-\partial_y$ at points
+$\eta$ of the second support and apply Green's formula. The separated supports
+justify differentiation there. At infinity the extensions are $O(R^{-1})$
+and their gradients $O(R^{-2})$ on a semicircle of radius $R$; the outer
+integral vanishes. These extensions have finite energy, being smooth up to the
+line and having the stated decay. Their pullbacks to $Q$ are bounded harmonic
+functions, continuous up to the boundary (zero at the preimage of infinity),
+with unchanged energy by conformal invariance in two dimensions. They therefore
+are the $H^1$ harmonic extensions with the specified traces.
+
+Choose $0<r_0<\pi$ small enough that the two open sides in the chart have
+coordinates $\xi=X(r)$ and $\eta=-Y(t)$ for $0<r,t<r_0$, where
+\[
+ \begin{array}{ll}
+ X(r)=h(r^p), & X'(r)=p r^{p-1} h'(r^p),\\
+ Y(t)=-h(-t^p), & Y'(t)=p t^{p-1} h'(-t^p).
+ \end{array}
+\]
+For any $\varphi,\psi\in C_c^\infty((0,r_0))$ use the periodized data
+$\varphi(s),\psi(-s)$ on $\partial Q$. In the half-plane coordinate the
+corresponding data $F(X(r))=\varphi(r)$ and $G(-Y(t))=\psi(t)$, extended by
+zero, are smooth with disjoint compact supports. Indeed the coordinate maps
+are smooth diffeomorphisms on the open sides. Substitution in
+\eqref{eq:poisson} gives the exact formula
+\begin{equation}\label{eq:pullback}
+ -\pi E\big(\varphi(s),\psi(-s)\big)=\int_0^{r_0}\!\int_0^{r_0}
+ \varphi(r)\psi(t)\frac{X'(r)Y'(t)}{(X(r)+Y(t))^2}\,dr\,dt.
+\end{equation}
+For $N>4/r_0$ the data in \eqref{eq:bumps} meet these conditions. Even for
+$b=0$ the support avoids the vertex, since $\rho$ has compact support inside
+$(0,1)$. No regularity of the inverse coordinate at zero is needed.
+
+For $x>0$, $y\ge0$, define
+\begin{equation}\label{eq:chart}
+ \K_\lambda(x,y)=
+ \frac{p^2 x^{p-1} y^{p-1} h'(\lambda x^p) h'(-\lambda y^p)}
+ {(x^p A(\lambda x^p)+y^p A(-\lambda y^p))^2}.
+\end{equation}
+The kernel in \eqref{eq:pullback} is exactly $\K_1(r,t)$. Substitute
+$w_1=L(Nr-a)$, $w_2=L(Nt-b)$ and put
+\[
+ x=a+w_1/L,\qquad y=b+w_2/L,\qquad
+ d\mu(w)=\rho(w_1)\rho(w_2)\,dw_1\,dw_2.
+\]
+Then $r=x/N$, $t=y/N$. The two heights $L$ cancel the two width factors
+$1/L$, leaving the exact identity
+\begin{align}
+ -\pi E(F_a,G_b)&=\Iab_{ab}(\ell,N):=
+ \int_{[0,1]^2} N^{-2}\K_1(x/N,y/N)\,d\mu(w)\label{eq:local}\\
+ &=\int_{[0,1]^2}\K_{N^{-p}}(x,y)\,d\mu(w).\label{eq:rescale}
+\end{align}
+In the second line $N^{-2(p-1)}$ from the numerator of \eqref{eq:chart}
+and $N^{-2p}$ from the denominator cancel the prefactor $N^{-2}$.
+As $\ell,N\to\infty$, the triple $(N^{-p},x,y)$ tends uniformly in $w$ to
+$(0,a,b)$. The denominator is bounded away from zero there since $a>0$.
+Because $p-1>0$, the numerator is continuous even at $b=0$. The measure
+$\mu$ is a probability measure, so the integral tends to $\K_0(a,b)=K_p(a,b)$.
+\end{proof}
+
+\begin{proof}[Alternative proof of the polygon assertion]
+Suppose $r_n(\sigma)\to1$ for the polygon. For each fixed $\ell$, multiply \eqref{eq:wave} by $-2\pi$
+and use \eqref{eq:trans} and \eqref{eq:local} to obtain
+\[
+ \Iab_{31}(\ell,N)+\Iab_{11}(\ell,N)-\Iab_{22}(\ell,N)-\Iab_{20}(\ell,N)
+ \longrightarrow 0\qquad(N\to\infty).
+\]
+Choose $N(\ell)\ge\max(1,\ell)$ large enough that \eqref{eq:local} applies
+and the absolute value of this expression is less than $1/(\ell+1)$.
+By Lemma~\ref{lem:limit}, letting $\ell\to\infty$ would give
+\[
+ K_p(3,1)+K_p(1,1)=K_p(2,2)+K_p(2,0).
+\]
+But $K_p(x,x)=p^2/(4x^2)$ for $x>0$, $K_p(3,1)>0$ and $K_p(2,0)=0$.
+The left side exceeds $p^2/4$ and the right side is $p^2/16$. This contradicts
+convergence of $r_n(\sigma)$ to one. Since $r_n(\sigma)\le 1$ by
+Proposition~\ref{prop:angle}, it follows that $r_n(\sigma)\le 1-\varepsilon_Q$
+for some $\varepsilon_Q>0$ and infinitely many $n$. Every genuine vertex of
+a convex polygon has $0<\alpha<\pi$, so the proof works for every $q\ge3$.
+The Weyl law in Section~1 now excludes equality of the original spectra.
+\end{proof}
+
+The distinction at $b=0$ is essential. For a straight boundary the limiting
+kernel is $(a+b)^{-2}$, and the same four evaluations give
+$1/16+1/4=1/16+1/4$. We use neither uniformity as $\alpha\uparrow\pi$ nor a
+uniform choice of packet width over all polygons.
+
+\section{Scope of the Lean verification}\label{sec:scope}
+
+\paragraph{Statement.}
+The theorem \texttt{Steklov.Plane.dryden\_6\_18\_h1} in \texttt{Steklov.lean}
+quantifies over $q\ge3$ and two subsets $Q,U$ of the complex plane. Its only
+domain hypotheses are \texttt{Polygon q Q} and \texttt{Smooth U}. The former
+means the nonempty interior of a finite convex hull whose generating set
+consists of exactly its $q$ extreme points. The latter means a bounded open
+simply connected set locally given at every boundary point by $f<0$, with
+$f$ smooth, $f=0$ and $df\ne0$ at that point. For both domains the theorem
+proves existence and uniqueness of the continuous trace. It gives a real
+$t>0$ at which the two weak solution spaces are finite dimensional with
+different real dimensions. The tests run over all of $H^1$; the measures
+are area and one-dimensional Hausdorff measure on the entire frontier.
+For a direct check, \texttt{Audit.lean} restates the problem in mathlib
+terms, including the two integrals and the distributional gradient. It
+derives this statement from the library and checks that the multiplicities
+at the distinguishing parameter are unique.
+
+\paragraph{Function spaces.}
+The file \texttt{Sobolev} defines $H^1$ as the closure of smooth pairs
+$(u,\nabla u)$ in the two area $L^2$ spaces. In \texttt{Distribution},
+\texttt{Polygon.mem\_H1\_iff} and \texttt{Smooth.mem\_H1\_iff} identify
+membership with
+\[
+ \int_\Omega u\,\partial_v\psi+\psi\,v\cdot X=0
+ \quad(\psi\in C_c^\infty(\Omega),\ v\in\R^2)
+\]
+for the candidate pair $(u,X)$. The gradient is unique. For the density
+direction, a partition into local pieces allows the evaluation of a
+mollification slightly inside the domain. The radii can shrink faster than
+the translations. This keeps the test supports inside even at a vertex,
+and both coordinates converge strongly in $L^2$.
+
+The working space of \texttt{dryden\_6\_18} is the closure of
+$(\nabla u,u|_{\partial\Omega})$ instead. The file \texttt{Norms} bounds the
+bulk norm using Gauss' formula applied to $(\Re z)u^2$. A Fourier estimate
+controls the centered boundary trace by the gradient. Applying the bulk
+bound after subtracting the boundary mean controls that mean by the bulk
+and gradient norms. Thus the two norms are equivalent on smooth triples.
+\texttt{H1Bounds.trace} identifies the two eigenspaces at every real $t$
+by a linear equivalence, with no change of $t$.
+
+\paragraph{Geometry and spectrum.}
+The proofs \texttt{polygon\_charts} and \texttt{smooth\_charts} construct a
+single oriented boundary circuit and the two collars of
+Appendix~\ref{sec:collars}. The parameter runs through $[-\pi,\pi]$ at
+speed $d^2=L/(2\pi)$. The proof identifies the pushforward of $d^2\,ds$
+with boundary length. A cutoff in the collar gives Gauss' formula and then
+Stokes' identity. For harmonic conjugation, \texttt{Dial.exactness} uses
+fields orthogonal to all gradients. Their zero extensions, rotated and
+mollified, have symmetric differential on the plane, hence smooth
+potentials. The gradients converge in area $L^2$ and the nonconstant
+boundary coefficients of the limiting potential vanish by Stokes. Taking
+orthogonal complements gives the required rotation of harmonic gradients.
+
+The trial estimates yield compactness of the centered trace by approximation
+with finite Fourier sums. Lean constructs an ordered eigenbasis, proves
+the multiplicity formula and uses Appendix~\ref{sec:collars} for both
+spectral laws. The normalized trace divides the physical trace by $d$;
+the normalized eigenvalues are $d^2\sigma_j$. The two theorems named
+\texttt{spectral\_law} in \texttt{Laws} give the unscaled lists including
+simple zero, the Weyl limits and the contrasting conclusions about
+\eqref{eq:ratio}. In the smooth case Lean also proves fourth-order pairing
+and the derivative identity for the relative series at zero. It obtains
+this identity from the ordinary product, independently of the citations in
+Section~\ref{sec:smooth}. The corner test in \texttt{Band}, \texttt{Moments}
+and \texttt{Rational} is the one in Section~\ref{sec:poles}.
+
+\paragraph{Scope of the alternative test.}
+The separate theorem \texttt{Steklov.different\_spectra} formalizes an
+implication for the Poisson argument in Appendices~\ref{sec:shift}
+and~\ref{sec:corner}. The file \texttt{Green} derives \eqref{eq:pullback}
+from a transported Green identity, including the normal derivative and
+the coordinate substitutions. Lean checks the packet estimates and the
+sector limit. The construction of the conformal map and the transport of
+Green's formula to the half-plane in this alternative are on paper only.
+Neither one is an input to the domain theorems. Those proofs also need
+neither the all-orders smooth asymptotic expansion nor an absolute zeta
+determinant.
+
+\paragraph{Reproduction.}
+The accompanying README gives the build and kernel replay commands for
+Lean~4.37.0. The independent Nanoda kernel also checked the exported proofs
+of \texttt{Audit.dryden}, both spectral laws and uniqueness of the weak
+gradient, allowing only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound} as axioms.
+
+\paragraph{Provenance.}
+An AI coding agent operated for Ali Uyar assisted with the mathematical
+argument, Lean formalization, testing and exposition. Independent human
+review is pending.
+
+\begin{thebibliography}{99}\small\raggedright
+\bibitem{badalov} E. Badalov, \emph{The Steklov characteristic polynomial
+distinguishes convex pentagons from smooth domains}, Figshare preprint,
+manuscript v1.1 (2026). \doi{10.6084/m9.figshare.35204509}.
+\bibitem{dryden} E. B. Dryden, C. Gordon, J. Moreno, J. Rowlett and
+C. Villegas-Blas, \emph{The Steklov spectrum of convex polygonal domains II:
+investigating spectral determination}, J. Geom. Anal. \textbf{36} (2026),
+Art. 346. \doi{10.1007/s12220-026-02597-5}.
+\bibitem{ew} J. Edward and S. Wu, \emph{Determinant of the Neumann operator
+on smooth Jordan curves}, Proc. Amer. Math. Soc. \textbf{111} (1991), 357--363.
+\doi{10.1090/S0002-9939-1991-1031662-0}.
+\bibitem{gpps} A. Girouard, L. Parnovski, I. Polterovich and D. A. Sher,
+\emph{The Steklov spectrum of surfaces: asymptotics and invariants}, Math.
+Proc. Cambridge Philos. Soc. \textbf{157} (2014), 379--389.
+\doi{10.1017/S030500411400036X}. \href{https://arxiv.org/abs/1311.5533}{arXiv:1311.5533}.
+\bibitem{hps} J. Hersch, L. E. Payne and M. M. Schiffer, \emph{Some inequalities
+for Stekloff eigenvalues}, Arch. Rational Mech. Anal. \textbf{57} (1974), 99--114.
+\doi{10.1007/BF00248412}.
+\bibitem{js} A. Jollivet and V. Sharafutdinov, \emph{An estimate for the
+Steklov zeta function of a planar domain derived from a first variation formula},
+J. Geom. Anal. \textbf{32} (2022), Art. 161. \doi{10.1007/s12220-022-00890-7}.
+\href{https://arxiv.org/abs/2004.01779}{arXiv:2004.01779}.
+\bibitem{klp} M. Karpukhin, J. Lagac\'e and I. Polterovich, \emph{Weyl's law for
+the Steklov problem on surfaces with rough boundary}, Arch. Ration. Mech. Anal.
+\textbf{247} (2023), Art. 77. \doi{10.1007/s00205-023-01912-6}.
+\end{thebibliography}
+\end{document}
