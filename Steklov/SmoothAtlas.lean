@@ -107,6 +107,6 @@ lemma Tour.oval (l : Tour Ω (SmoothArc Ω)) : ∃ a : Loop Ω, Oval a := by
   have hd : ContDiff ℝ ∞ l.γ := contDiff_iff_contDiffAt.mpr fun _ => (h _).1
   have ha (s) := (hd.differentiable (by simp) s).hasDerivAt
   exact ⟨l.loop (fun s => ⟨_,(ha s).hasDerivWithinAt,(h s).2.1⟩)
-    (.of_forall fun s => ⟨ha s,(h s).2.1⟩),hd,l.periodic,fun s => (h s).2.1,fun s => (h s).2.2⟩
+    (.of_forall fun s => ⟨ha s,(h s).2.1⟩),hd,fun s => (h s).2.1,fun s => (h s).2.2⟩
 
 end Steklov.Plane

@@ -24,13 +24,16 @@ structure Loop (Ω : Set ℂ) where
   γ : ℝ → ℂ
   lip : LipschitzWith ⟨d^2,sq_nonneg _⟩ γ
   speed : ∀ᵐ s ∂volume.restrict period, HasDerivAt γ (deriv γ s) s ∧ ‖deriv γ s‖ = d^2
-  ends : γ (-π) = γ π
+  periodic : Function.Periodic γ (2*π)
   simple : InjOn γ (Ico (-π) π)
   image : γ '' period = frontier Ω
 
 namespace Loop
 
 variable {Ω : Set ℂ} (l : Loop Ω)
+
+lemma ends : l.γ (-π) = l.γ π := by
+  simpa only [show -π+2*π = π by ring] using (l.periodic (-π)).symm
 
 lemma on_edge : MapsTo l.γ period (frontier Ω) := image_subset_iff.mp l.image.le
 

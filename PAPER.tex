@@ -3,9 +3,10 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
 \definecolor{ink}{RGB}{19,67,103}
+\usepackage[T1]{fontenc}
 \usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
   pdftitle={Steklov products distinguish polygons from smooth planar domains},
-  pdfauthor={Ali Uyar}]{hyperref}
+  pdfauthor={Ali Uyar},hypertexnames=false]{hyperref}
 \usepackage{bookmark}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
 \emergencystretch=2em
@@ -51,8 +52,8 @@ polynomial alone is separate.
 
 {\small\noindent\textbf{MSC 2020.} 35R30, 35P15, 58J50. \quad
 \textbf{Keywords.} Steklov spectrum, polygon, harmonic conjugation.\par
-\noindent\textbf{Preprint and Lean sources.} \href{https://doi.org/10.5281/zenodo.25440412}{doi:\nolinkurl{10.5281/zenodo.25440412}} \quad $\cdot$ \quad \href{https://github.com/aliuyar1234/steklov-polygons-vs-smooth-domains-lean4}{Lean sources and verification}.\par
-\noindent\textbf{Status.} Lean~4.37.0 checks the theorem unconditionally from the domain hypotheses in the weak distributional $H^1$ formulation (75 files, 10,510 lines, standard axioms only; \texttt{leanchecker --fresh} and Nanoda). Appendix~\ref{sec:scope} describes the formal statements and their proofs. Independent human peer review is pending.\par}
+\noindent\textbf{Preprint and Lean sources.} \href{https://doi.org/10.5281/zenodo.25442123}{doi:\nolinkurl{10.5281/zenodo.25442123}} (v2.0.0; supersedes \href{https://doi.org/10.5281/zenodo.25440412}{v1.0.0}) \quad $\cdot$ \quad \href{https://github.com/aliuyar1234/steklov-polygons-vs-smooth-domains-lean4}{Lean 4 repository}.\par
+\noindent\textbf{Status.} Lean~4.37.0 verifies both the distributional $H^1$ integral and Dirichlet-to-Neumann formulations, including full multiplicity correspondence (Appendix~\ref{sec:scope}), using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Independent human peer review is pending.\par}
 
 \section{A spectral test for a corner}
 
@@ -78,23 +79,38 @@ such that $R_n(Q)\le1-\varepsilon_Q$ for infinitely many $n$. In particular,
 $\sigma_j(Q)\ne\sigma_j(U)$ for some $j\ge1$.
 \end{theorem}
 
-The last assertion is \cite[Conjecture~6.18]{dryden} in the published numbering.
+The last assertion is \cite[Conjecture~6.18, p.~40]{dryden} in the published numbering.
 The Lipschitz Weyl law \cite[Theorem~1.1]{klp} gives $\sigma_j(U)/j\to\pi/L_U$
 and likewise for $Q$, so equal spectra imply equal perimeters. Scaling by $c>0$
 divides the eigenvalues by $c$ in the weak equation. We normalize to perimeter
-$2\pi$ and write $r_n(\sigma)=\prod_{j=1}^{2n}\sigma_j/(n!)^2$.
+$2\pi$ and write $r_n(\sigma)=(n!)^{-2}\prod_{j=1}^{2n}\sigma_j$.
 
-To compare with the Dirichlet-to-Neumann map in \cite{dryden}, test first
-with zero-trace functions. Then $u$ is the harmonic extension of its trace
-$f$, and the left side of the weak equation defines $\langle\Lambda f,g\rangle$
-for $g$ the trace of $v$. Thus trace and harmonic extension are inverse linear
-maps between the two eigenspaces, including at zero. We work over $\R$;
-complexification preserves multiplicities since the equation is real.
+\paragraph{Which spectrum?}
+Dryden et al.\ \cite[\S1, p.~2]{dryden} state $\Delta u=0$ in $U$ and
+$\partial_\nu u=\sigma u$ on $\partial U$, with the exterior normal. They
+give the equivalent Dirichlet-to-Neumann map $\Lambda_U f=\partial_\nu K_U f$
+from $\mathcal H=H^{1/2}(\partial U)=W^{1/2,2}(\partial U)$ to its dual
+$H^{-1/2}(\partial U)$, where $K_U$ is harmonic extension. To compare with
+the integral equation, let $T_U:H^1(U)\to\mathcal H$ be the full trace.
+The exterior normal derivative and the inclusion $\iota$ into the dual satisfy
+\begin{equation*}\tag{D}\label{eq:dtn}
+ \langle\Lambda_U f,T_U v\rangle=\int_U \nabla K_U f\cdot\nabla v,\qquad
+ \langle\iota f,g\rangle=\int_{\partial U} f g\,ds.
+\end{equation*}
+Testing the weak equation with zero-trace functions first gives $u=K_U f$
+for $f=T_U u$. As $T_U$ is onto, the remaining tests give
+$\Lambda_U f=\sigma\iota f$. Conversely this identity gives the weak equation
+for $u=K_U f$ by \eqref{eq:dtn}. Trace and harmonic extension are inverse
+linear maps at every real $\sigma$, including zero. We work over $\R$;
+complexification preserves multiplicities by taking real and imaginary parts.
+Appendix~\ref{sec:scope} gives the trace, harmonicity and normal derivative
+arguments for both classes of domains, before scaling.
 
 Dryden et al.\ \cite[Theorem~6.1]{dryden} distinguish triangles and quadrilaterals
-from smooth domains by their Steklov characteristic polynomials. Badalov
-\cite{badalov} reports a proof for pentagons by that method. We use neither
-result. Even one low eigenvalue can affect the limit in \eqref{eq:ratio}.
+from smooth domains by their Steklov characteristic polynomials. A preprint
+by Badalov~\cite{badalov} and the abstract of a record by He~\cite{he} claim
+the corresponding pentagon result. We use none of these results. Even one
+low eigenvalue can affect the limit in \eqref{eq:ratio}.
 Using harmonic conjugation in the spirit of Hersch, Payne and Schiffer
 \cite{hps}, we relate the loss in a volume comparison to an angle between two
 spaces of boundary data. This detects a single vertex for arbitrary side lengths.
@@ -756,21 +772,26 @@ uniform choice of packet width over all polygons.
 \section{Scope of the Lean verification}\label{sec:scope}
 
 \paragraph{Statement.}
-The theorem \texttt{Steklov.Plane.dryden\_6\_18\_h1} in \texttt{Steklov.lean}
-quantifies over $q\ge3$ and two subsets $Q,U$ of the complex plane. Its only
-domain hypotheses are \texttt{Polygon q Q} and \texttt{Smooth U}. The former
+The theorems \texttt{dryden\_6\_18\_dtn} and \texttt{dryden\_6\_18\_h1} in
+\texttt{Steklov.Plane} quantify over $q\ge3$ and two subsets $Q,U$ of the
+complex plane. Their only domain hypotheses are \texttt{Polygon q Q} and
+\texttt{Smooth U}. The former
 means the nonempty interior of a finite convex hull whose generating set
 consists of exactly its $q$ extreme points. The latter means a bounded open
 simply connected set locally given at every boundary point by $f<0$, with
-$f$ smooth, $f=0$ and $df\ne0$ at that point. For both domains the theorem
-proves existence and uniqueness of the continuous trace. It gives a real
-$t>0$ at which the two weak solution spaces are finite dimensional with
-different real dimensions. The tests run over all of $H^1$; the measures
-are area and one-dimensional Hausdorff measure on the entire frontier.
-For a direct check, \texttt{Audit.lean} restates the problem in mathlib
-terms, including the two integrals and the distributional gradient. It
-derives this statement from the library and checks that the multiplicities
-at the distinguishing parameter are unique.
+$f$ smooth, $f=0$ and $df\ne0$ at that point. The first theorem constructs
+the unique Dirichlet-to-Neumann maps and proves that their eigenspaces at
+some $\sigma>0$ have different finite dimensions. The second does the same
+for the continuous traces and the weak problem with all $H^1$ tests. The
+measures are area and one-dimensional Hausdorff measure on the entire frontier.
+
+For a direct check, \texttt{Audit.lean} states both problems using only
+mathlib concepts, with no spectral or analytic input. The proofs
+\texttt{Audit.dryden\_dtn} and \texttt{Audit.dryden} give the respective
+separations. On each domain, \texttt{Audit.transfer} supplies a single
+nondecreasing list tending to infinity, with simple zero. At every real
+$\sigma$ the multiplicity in either problem exists uniquely and equals
+the number of occurrences in that list. This includes multiplicity zero.
 
 \paragraph{Function spaces.}
 The file \texttt{Sobolev} defines $H^1$ as the closure of smooth pairs
@@ -796,7 +817,7 @@ and gradient norms. Thus the two norms are equivalent on smooth triples.
 \texttt{H1Bounds.trace} identifies the two eigenspaces at every real $t$
 by a linear equivalence, with no change of $t$.
 
-\paragraph{Geometry and spectrum.}
+\paragraph{Geometry.}
 The proofs \texttt{polygon\_charts} and \texttt{smooth\_charts} construct a
 single oriented boundary circuit and the two collars of
 Appendix~\ref{sec:collars}. The parameter runs through $[-\pi,\pi]$ at
@@ -809,6 +830,106 @@ potentials. The gradients converge in area $L^2$ and the nonconstant
 boundary coefficients of the limiting potential vanish by Stokes. Taking
 orthogonal complements gives the required rotation of harmonic gradients.
 
+\paragraph{Range of the trace.}
+For either domain $\Omega$, write $d\ell$ for arclength on $\partial\Omega$.
+The space \texttt{Half} is the closed graph in
+$L^2(d\ell)\times L^2(d\ell\otimes d\ell)$ of the difference quotient
+\[
+ f\longmapsto\frac{f(x)-f(y)}{|x-y|}.
+\]
+We set it to zero on the diagonal and use the maximum of the two norms.
+This defines $W^{1/2,2}$ independently of any trace. Along the circuit,
+$|\gamma(s+u)-\gamma(s)|$ is comparable to $|e^{iu}-1|$: use the Lipschitz
+bounds on the parametrization and its inverse phase. Parseval for translated
+differences and the identity
+\[
+ \int_{-\pi}^{\pi}\frac{2-2\cos(ku)}{2-2\cos u}\,du=2\pi k\qquad(k\ge1)
+\]
+give the criterion $\sum_i k_i b_i^2<\infty$ in \texttt{Half.fourier}.
+Here $b_i$ are the coordinates against the real arclength basis
+$\cos(ks)/(d\sqrt\pi),\sin(ks)/(d\sqrt\pi)$, with the mean free. The
+integral identity follows by taking the second difference in $k$ and
+integrating the resulting cosine.
+
+For finite sums of collar lifts of these basis functions with coefficients
+$b_i$, \texttt{Tube.bounded\_lifts} bounds the squared gradient norm by
+$C\sum_i k_i b_i^2$ (absorbing the fixed basis normalization into $C$).
+Indeed the metric cost is bounded by a multiple of the flat cost, where
+orthogonality separates frequencies and the profile in Appendix~\ref{sec:collars}
+costs $O(k)$ per mode. Thus one can sum the lifts in the gradient/trace
+completion, adding back the constant. Conversely, for any $H^1$ lift $w$
+of $f$, apply Stokes to $w$ and a finite sum of trial lifts with coefficient
+pairs $(-b_{k,s},b_{k,c})$ over the first $n$ frequencies. Pairing the
+rotated gradient of this sum with $\nabla w$ gives $d^{-2}S_n$ where
+$S_n=\sum_{k_i\le n}k_i b_i^2$. Thus $d^{-2}S_n\le\sqrt{C S_n}\norm{\nabla w}_2$.
+This proves both inclusions in \texttt{Polygon.trace\_range} and
+\texttt{Smooth.trace\_range}. The closed graph theorem now gives continuity
+of the trace into \texttt{Half}, since its projection to $L^2$ is already
+continuous and determines the second coordinate.
+
+\paragraph{Harmonic extension.}
+For prescribed trace, orthogonal projection away from the gradients of
+zero-trace functions gives the unique energy minimizer. The closed graph
+theorem gives a bounded linear lift (\texttt{IsHalfTrace.extension}).
+To see that the zero-trace tests are equivalent to compact interior tests,
+\texttt{Tube.integration\_by\_parts} first shows that extending a zero-trace
+function and its gradient by zero gives a distributional gradient pair
+on the plane. In the local approximation above, now translate the support
+inward before mollifying. This gives density by interior tests in
+\texttt{Tube.zero\_trace}.
+
+For interior harmonicity, \texttt{WeaklyHarmonic.representative} mollifies
+the weak equation on balls. The mollifications are harmonic on smaller balls.
+Convolving them with a fixed radial smooth kernel of integral one and small
+support leaves them unchanged there by the circle mean formula. Interchanging
+the two convolutions identifies their limit locally with a smooth harmonic
+function, and almost everywhere with the original function. Conversely,
+integration by parts identifies the classical and weak gradients and gives
+the interior tests from $\Delta u=0$. Thus \texttt{Polygon.dirichlet\_classical}
+and \texttt{Smooth.dirichlet\_classical} characterize the minimizer precisely
+by its trace and the existence of an interior $C^2$ representative with
+pointwise zero Laplacian.
+
+\paragraph{Exterior normal derivative.}
+The space \texttt{MinusHalf} is the continuous real dual of \texttt{Half}.
+For $u=K_\Omega f$ the first expression in \eqref{eq:dtn} is well defined
+because changing the lift $v$ adds a zero-trace test. Taking the harmonic
+lift of the second argument shows boundedness and symmetry. This is the
+weak normal trace of $\nabla u$ with the exterior sign.
+
+There is a second check of this interpretation without using Green's
+identity as the definition. Write $r$ for the inward depth in the collar
+$\Psi(s,t)$, capped at $h$ further inside, and $\chi_\epsilon=\min(r,\epsilon)$.
+Test harmonicity against $\chi_\epsilon v$. For $0<\epsilon<h$ this gives
+\begin{align*}
+ \int_\Omega \chi_\epsilon\nabla u\cdot\nabla v
+ &=-\int_{0<r<\epsilon}v\,\nabla u\cdot\nabla r\\
+ &=\int_0^\epsilon\!\int_{-\pi}^{\pi} v(\Psi(s,t))\,
+    du_{\Psi(s,t)}[-i\partial_s\Psi(s,t)]\,ds\,dt.
+\end{align*}
+For smooth $v$ the product is Lipschitz and vanishes on the boundary;
+continuity in $H^1$ gives the first equality for all tests. The second
+uses $\det(D\Psi)(\nabla r\circ\Psi)=i\partial_s\Psi$ almost everywhere. Thus the
+direction on the right is the exterior unit normal times the line density.
+Divide by $\epsilon$ and use dominated convergence on the left. The averaged
+outward flux tends to $\langle\Lambda_\Omega f,T_\Omega v\rangle$ for every
+test and any of its area representatives (\texttt{RealizesDtN.normal\_limit}).
+Conversely this limit determines the operator since the harmonic lift is
+unique and the trace is onto. This is \texttt{Polygon.dtn\_iff\_flux} and
+\texttt{Smooth.dtn\_iff\_flux}. We need no pointwise normal at a vertex or
+pointwise convergence of the normal derivatives.
+
+\paragraph{Multiplicities.}
+\texttt{Polygon.dtn} and \texttt{Smooth.dtn} give existence and uniqueness.
+\texttt{pivot\_apply} identifies $\iota$ with the unweighted integral in
+\eqref{eq:dtn}. The linear equivalence \texttt{RealizesDtN.equivalence} has
+forward map $T_\Omega$ and inverse $K_\Omega$, with the same $\sigma$ on both
+sides. The theorem \texttt{IsSpectrum.dtn} transfers every multiplicity.
+There is no Jordan chain: if $(\Lambda_\Omega-\sigma\iota)g=\iota f$ with
+$(\Lambda_\Omega-\sigma\iota)f=0$, testing against $f$ and using symmetry
+gives $\norm{f}_2^2=0$ (\texttt{IsDtN.no\_chain}).
+
+\paragraph{Spectral laws.}
 The trial estimates yield compactness of the centered trace by approximation
 with finite Fourier sums. Lean constructs an ordered eigenbasis, proves
 the multiplicity formula and uses Appendix~\ref{sec:collars} for both
@@ -822,26 +943,28 @@ this identity from the ordinary product, independently of the citations in
 Section~\ref{sec:smooth}. The corner test in \texttt{Band}, \texttt{Moments}
 and \texttt{Rational} is the one in Section~\ref{sec:poles}.
 
+\newpage
 \paragraph{Scope of the alternative test.}
-The separate theorem \texttt{Steklov.different\_spectra} formalizes an
-implication for the Poisson argument in Appendices~\ref{sec:shift}
-and~\ref{sec:corner}. The file \texttt{Green} derives \eqref{eq:pullback}
-from a transported Green identity, including the normal derivative and
-the coordinate substitutions. Lean checks the packet estimates and the
-sector limit. The construction of the conformal map and the transport of
-Green's formula to the half-plane in this alternative are on paper only.
-Neither one is an input to the domain theorems. Those proofs also need
-neither the all-orders smooth asymptotic expansion nor an absolute zeta
-determinant.
+The Poisson argument in Appendices~\ref{sec:shift} and~\ref{sec:corner}
+gives the conditional theorem \texttt{Steklov.different\_spectra}.
+The file \texttt{Green} derives \eqref{eq:pullback} from a transported Green
+identity. Lean checks the normal derivative, coordinate substitutions, packet
+estimates and sector limit. Only the paper constructs the conformal map and
+transports Green's formula to the half-plane. The main proof needs none of
+these steps, no all-orders asymptotics and no absolute zeta determinant.
 
 \paragraph{Reproduction.}
 The accompanying README gives the build and kernel replay commands for
-Lean~4.37.0. The independent Nanoda kernel also checked the exported proofs
-of \texttt{Audit.dryden}, both spectral laws and uniqueness of the weak
-gradient, allowing only \texttt{propext}, \texttt{Classical.choice} and
-\texttt{Quot.sound} as axioms.
+Lean~4.37.0. The command \texttt{leanchecker --fresh} replayed the audit and
+its imports from an empty kernel environment. The independent Nanoda kernel
+checked the exports of \texttt{Audit.dryden}, \texttt{Audit.dryden\_dtn},
+\texttt{Audit.transfer}, both spectral laws, uniqueness of the weak gradient,
+\texttt{IsDtN.no\_chain} and both flux equivalences. The only axioms in this
+export are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
 \paragraph{Provenance.}
+This revision extends the verification in \doi{10.5281/zenodo.25440412}
+from the integral equation to the Dirichlet-to-Neumann formulation.
 An AI coding agent operated for Ali Uyar assisted with the mathematical
 argument, Lean formalization, testing and exposition. Independent human
 review is pending.
@@ -861,6 +984,10 @@ on smooth Jordan curves}, Proc. Amer. Math. Soc. \textbf{111} (1991), 357--363.
 \emph{The Steklov spectrum of surfaces: asymptotics and invariants}, Math.
 Proc. Cambridge Philos. Soc. \textbf{157} (2014), 379--389.
 \doi{10.1017/S030500411400036X}. \href{https://arxiv.org/abs/1311.5533}{arXiv:1311.5533}.
+\bibitem{he} Z. He, \emph{Convex pentagons cannot have the smooth Steklov
+characteristic polynomial}, \href{https://api.datacite.org/dois/10.5281/zenodo.24665919}{DataCite
+metadata for doi:10.5281/zenodo.24665919} (30 November 2026). Abstract only;
+the Zenodo record was unavailable on 20 December 2026.
 \bibitem{hps} J. Hersch, L. E. Payne and M. M. Schiffer, \emph{Some inequalities
 for Stekloff eigenvalues}, Arch. Rational Mech. Anal. \textbf{57} (1974), 99--114.
 \doi{10.1007/BF00248412}.

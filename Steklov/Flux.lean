@@ -73,24 +73,21 @@ private lemma normal (v : ℂ) {z : ℂ} (hz : z ∈ c.good) :
 def flux (f : ℂ → ℝ) (v : ℂ) (s t : ℝ) :=
   ⟪Complex.I*v,fderiv ℝ c.φ ⟨s,t⟩ 1⟫ * f (c.φ ⟨s,t⟩)
 
-theorem transfer (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω) (hf : LipschitzWith K f)
-    (v : ℂ) (he : ε ∈ Ioo 0 h) :
-    (∫ z in Ω, fderiv ℝ f z v * c.cut ε z) = ∫ t in Ioo 0 ε, ∫ s in circle, c.flux f v s t := by
-  have hc : LipschitzWith c.K (c.cut ε) := c.radius.min_const _
-  have hi : IntegrableOn f Ω := (hf.continuous.continuousOn.integrableOn_compact
-    hb.isCompact_closure).mono_set subset_closure
-  have hg := hi.bdd_mul (measurable_D (c.cut ε) (-v)).aestronglyMeasurable
-    (Eventually.of_forall fun z => (fderiv ℝ (c.cut ε) z).le_of_opNorm_le
-      (norm_fderiv_le_of_lipschitz ℝ hc) (-v))
+/-- The flux through the inner curves, with outward sign. The field can vary
+along a curve, in particular it can be the gradient of a harmonic lift. -/
+theorem layer (ho : IsOpen Ω) (he : ε ∈ Ioo 0 h) (X : ℂ → ℂ)
+    (hg : IntegrableOn (fun z => fderiv ℝ (c.cut ε) z (-X z) * f z) Ω) :
+    (∫ z in Ω, fderiv ℝ (c.cut ε) z (-X z) * f z) =
+      ∫ t in Ioo 0 ε, ∫ s in circle, c.flux f (X (c.φ ⟨s,t⟩)) s t := by
   have h0 (z) (hz : ε ≤ c.r z) : fderiv ℝ (c.cut ε) z = 0 := by
     have hm : IsLocalMax (c.cut ε) z := by
       apply IsMaxOn.isLocalMax (s := univ) _ univ_mem
       exact fun y _ => (min_le_right _ _).trans_eq (min_eq_right hz).symm
     exact hm.fderiv_eq_zero
-  let G (s t : ℝ) := (Iio ε).indicator (c.flux f v s) t
-  rw [c.parts hb hf _ he.1,c.change ho hg (fun z hz => by simp [h0 z (he.2.le.trans_eq hz.eq_of_nhds.symm)]) G]
+  let G (s t : ℝ) := (Iio ε).indicator (fun t => c.flux f (X (c.φ ⟨s,t⟩)) s t) t
+  rw [c.change ho hg (fun z hz => by simp [h0 z (he.2.le.trans_eq hz.eq_of_nhds.symm)]) G]
   · have heq (t) : (∫ s in circle, G s t) =
-        (Iio ε).indicator (fun t => ∫ s in circle, c.flux f v s t) t := by
+        (Iio ε).indicator (fun t => ∫ s in circle, c.flux f (X (c.φ ⟨s,t⟩)) s t) t := by
       by_cases ht : t ∈ Iio ε <;> simp [G,ht]
     simp_rw [heq]
     rw [setIntegral_indicator measurableSet_Iio,Ioo_inter_Iio,min_eq_right he.2.le]
@@ -101,9 +98,20 @@ theorem transfer (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω) (hf : LipschitzW
         filter_upwards [c.radius.continuous.continuousAt.eventually (gt_mem_nhds hr)] with w hw
         exact min_eq_left (le_of_lt hw)
       unfold G
-      rw [indicator_of_mem (show z.im ∈ Iio ε from ht),hh.fderiv_eq,← mul_assoc,c.normal v hz]
+      rw [indicator_of_mem (show z.im ∈ Iio ε from ht),hh.fderiv_eq,← mul_assoc,c.normal _ hz]
       rfl
     · simp [G,h0 _ (ht.trans_eq (c.at_point hz).1.symm),not_lt.mpr ht]
+
+theorem transfer (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω) (hf : LipschitzWith K f)
+    (v : ℂ) (he : ε ∈ Ioo 0 h) :
+    (∫ z in Ω, fderiv ℝ f z v * c.cut ε z) = ∫ t in Ioo 0 ε, ∫ s in circle, c.flux f v s t := by
+  have hc : LipschitzWith c.K (c.cut ε) := c.radius.min_const _
+  have hi : IntegrableOn f Ω := (hf.continuous.continuousOn.integrableOn_compact
+    hb.isCompact_closure).mono_set subset_closure
+  have hg := hi.bdd_mul (measurable_D (c.cut ε) (-v)).aestronglyMeasurable
+    (Eventually.of_forall fun z => (fderiv ℝ (c.cut ε) z).le_of_opNorm_le
+      (norm_fderiv_le_of_lipschitz ℝ hc) (-v))
+  exact (c.parts hb hf _ he.1).trans (c.layer ho he (fun _ => v) hg)
 
 end Tube
 end Steklov.Plane

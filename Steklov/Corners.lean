@@ -21,7 +21,6 @@ variable {Ω : Set ℂ} {q : ℕ} {l : Loop Ω}
 structure Corners (l : Loop Ω) where
   c : ∀ s, Fan Ω (l.γ s)
   germ : ∀ s, ∀ᶠ t in 𝓝 s, (c s).b * (l.γ t-l.γ s) = (l.d^2) • (c s).line (t-s)
-  periodic : Function.Periodic l.γ (2*π)
   V : Finset ℝ
   flat : ∀ s ∈ period, s ∉ V → (c s).r = 0
   sharp : 0 < (c 0).r
@@ -85,7 +84,7 @@ theorem Polygon.corners (p : Polygon q Ω) (hq : 3 ≤ q) : ∃ l : Loop Ω, Non
     filter_upwards [hn,ae_restrict_mem measurableSet_Icc] with s hn hp
     have he := hs s (hflat s hp hn)
     rw [he.deriv]; exact ⟨he,hv s⟩
-  exact ⟨a.loop h₁ h₂,⟨c,he,a.periodic,V,hflat,(c 0).sharp.mpr ha⟩⟩
+  exact ⟨a.loop h₁ h₂,⟨c,he,V,hflat,(c 0).sharp.mpr ha⟩⟩
 
 theorem Corners.wedge (a : Corners l) : Nonempty (Wedge Ω l.γ) := by
   let c := a.c 0

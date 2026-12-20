@@ -1,11 +1,10 @@
 module
 
-public import Steklov.Distribution
 public import Steklov.Green
-public import Steklov.Laws
+public import Steklov.Normal
 import Mathlib.Tactic.Ring
 
-/-! The full weak Steklov problem on plane domains, followed by an
+/-! The integral and Dirichlet-to-Neumann Steklov problems, followed by an
 alternative corner test using the boundary Poisson kernel. Only the
 alternative test takes analytic inputs. -/
 
@@ -39,6 +38,24 @@ theorem dryden_6_18_h1 (q : ℕ) (hq : 3 ≤ q) (Q U : Set ℂ) (p : Polygon q Q
   obtain ⟨a⟩ := e t
   obtain ⟨b⟩ := f t
   exact ⟨a.symm.finiteDimensional,b.symm.finiteDimensional,by rwa [a.finrank_eq,b.finrank_eq]⟩
+
+/-- Dryden et al., Conjecture 6.18 in the Dirichlet-to-Neumann formulation
+of §1. Both maps W^{1/2,2} → W^{-1/2,2} exist uniquely. At some positive
+parameter the full boundary eigenspaces have different finite dimensions. -/
+theorem dryden_6_18_dtn (q : ℕ) (hq : 3 ≤ q) (Q U : Set ℂ) (p : Polygon q Q) (s : Smooth U) :
+    (∃! D : Half Q →L[ℝ] MinusHalf Q, IsDtN D) ∧ (∃! F : Half U →L[ℝ] MinusHalf U, IsDtN F) ∧
+    ∃ t > (0:ℝ), ∀ (D : Half Q →L[ℝ] MinusHalf Q) (F : Half U →L[ℝ] MinusHalf U),
+      IsDtN D → IsDtN F → FiniteDimensional ℝ (DtNSpace D t) ∧ FiniteDimensional ℝ (DtNSpace F t) ∧
+        Module.finrank ℝ (DtNSpace D t) ≠ Module.finrank ℝ (DtNSpace F t) := by
+  have hp := p.h1_bounds hq
+  have hs := s.h1_bounds
+  obtain ⟨⟨T,hT,_⟩,⟨S,hS,_⟩,t,ht,h⟩ := dryden_6_18_h1 q hq Q U p s
+  refine ⟨p.dtn hq,s.dtn,t,ht,fun D F hd hf => ?_⟩
+  obtain ⟨finQ,finU,hne⟩ := h T S hT hS
+  obtain ⟨a⟩ := IsDtN.equivalence hp hd hT t
+  obtain ⟨b⟩ := IsDtN.equivalence hs hf hS t
+  exact ⟨a.finiteDimensional (V := H1weak T t),b.finiteDimensional (V := H1weak S t),
+    by rwa [← a.finrank_eq,← b.finrank_eq]⟩
 
 end Plane
 

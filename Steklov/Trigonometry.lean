@@ -20,7 +20,7 @@ open Real Set MeasureTheory Filter
 
 private lemma ordered : -π < π := neg_lt_self pi_pos
 
-private lemma int_cos (m : ℤ) : (∫ x in period, cos (m*x)) = if m = 0 then 2*π else 0 := by
+lemma int_cos (m : ℤ) : (∫ x in period, cos (m*x)) = if m = 0 then 2*π else 0 := by
   by_cases hm : m = 0
   · simp [hm,period,volume_real_Icc,sub_neg_eq_add,← two_mul,max_eq_left (by positivity : 0 ≤ 2*π)]
   have h : (m:ℝ) ≠ 0 := by exact_mod_cast hm

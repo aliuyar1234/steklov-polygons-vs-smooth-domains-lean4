@@ -46,7 +46,7 @@ lemma jet_base {γ : ℝ → ℂ} {s : ℝ} (hs : ‖deriv γ s‖ = 1) :
   simp only [Complex.sq_norm, Complex.normSq_apply, one_pow] at hu
   simpa [jet, he, jac] using hu
 
-private lemma thin {J : ℝ × ℝ → ℝ} (hc : Continuous J) (hu : ∀ s, J (s,0) = 1) :
+lemma thin {J : ℝ × ℝ → ℝ} (hc : Continuous J) (hu : ∀ s, J (s,0) = 1) :
     ∀ᶠ h in 𝓝[>] (0 : ℝ), ∀ t ∈ Ioo 0 h, ∀ s ∈ circle, 1/2 ≤ J (s,t) := by
   obtain ⟨u, v, _, hv, hu', hv', hsub⟩ := generalized_tube_lemma
     (isCompact_Icc (a := -π) (b := π)) (isCompact_singleton (x := (0 : ℝ)))

@@ -66,35 +66,39 @@ lemma Smooth.inward (p : Smooth Ω) (hx : x ∈ frontier Ω) : Inward Ω x := by
   apply h₁.2.1.mpr
   linarith [(abs_le.mp h₃).2,mul_neg_of_pos_of_neg hz hv]
 
-/-- On the part of a translated ball meeting `S`, tests are interior tests. -/
+/-- One translation works in both directions. If the endpoint is in the
+patch, the mollifier tests inside Ω. If the starting point is in the patch,
+the translated support of the mollification stays inside Ω. -/
 def Room (Ω S : Set ℂ) := ∃ (d : ℕ → ℂ) (φ : ℕ → ContDiffBump (0:ℂ)),
   Tendsto d atTop (𝓝 0) ∧ Tendsto (fun n => (φ n).rOut) atTop (𝓝 0) ∧
   (∀ n, (φ n).rOut ≤ 2*(φ n).rIn) ∧
-  ∀ n z, z ∈ Ω → ∀ y ∈ S, ‖z + d n - y‖ ≤ (φ n).rOut → y ∈ Ω
+  ∀ n z, z ∈ closure Ω → ∀ y, y ∈ S ∨ z ∈ S → ‖z + d n - y‖ ≤ (φ n).rOut → y ∈ Ω
 
 lemma Inward.bump (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω) (h : Inward Ω x) :
     ∃ b : ContDiffBump x, Room Ω (tsupport b) := by
   obtain ⟨v,hv⟩ := h
   obtain ⟨r,hr,hh⟩ := nhds_basis_closedBall.eventually_iff.mp hv
-  let b : ContDiffBump x := ⟨r/2,r,half_pos hr,half_lt_self hr⟩
-  let t (n : ℕ) := min r (1/((n:ℝ)+1))
-  have ht (n) : 0 < t n := lt_min hr (by positivity)
+  let b : ContDiffBump x := ⟨r/4,r/2,by positivity,by linarith⟩
+  let t (n : ℕ) := min (r/4/(1+‖v‖)) (1/((n:ℝ)+1))
+  have ht (n) : 0 < t n := lt_min (by positivity) (by positivity)
+  have hsmall n : t n + t n * ‖v‖ ≤ r/4 := by
+    simpa only [mul_add,mul_one] using
+      (le_div_iff₀ (by positivity : 0 < 1 + ‖v‖)).mp (show t n ≤ _ from min_le_left _ _)
   have hl : Tendsto t atTop (𝓝 0) := squeeze_zero (fun n => (ht n).le)
     (fun _ => min_le_right _ _) tendsto_one_div_add_atTop_nhds_zero_nat
   let d (n) := t n • v
   let A (n) := (fun z => z+d n) '' closure Ω
-  have ha (n) : A n ⊆ Ω ∪ (tsupport b)ᶜ := by
+  have ha (n) : A n ⊆ Ω ∪ (closedBall x r)ᶜ := by
     rintro _ ⟨z,hz,rfl⟩
     refine or_iff_not_imp_right.mpr fun hn => ?_
     have hm := not_not.mp hn
-    rw [b.tsupport_eq] at hm
     have hw : (t n,z+d n) ∈ closedBall ((0:ℝ),x) r := by
       rw [mem_closedBall,Prod.dist_eq,max_le_iff,dist_zero_right,Real.norm_eq_abs,abs_of_pos (ht n)]
-      exact ⟨min_le_left _ _,hm⟩
+      exact ⟨by linarith [hsmall n,mul_nonneg (ht n).le (norm_nonneg v)],hm⟩
     exact hh hw (ht n) (by simp only [d,add_sub_cancel_right,hz])
   have hc (n) : IsCompact (A n) := hb.isCompact_closure.image (continuous_id.add continuous_const)
   choose R hR hsub using fun n => (hc n).exists_cthickening_subset_open
-    (ho.union (isClosed_tsupport b).isOpen_compl) (ha n)
+    (ho.union isClosed_closedBall.isOpen_compl) (ha n)
   let δ n := min (t n) (R n)
   have hp n : 0 < δ n := lt_min (ht n) (hR n)
   let φ n : ContDiffBump (0:ℂ) := ⟨δ n/2,δ n,half_pos (hp n),half_lt_self (hp n)⟩
@@ -102,9 +106,16 @@ lemma Inward.bump (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω) (h : Inward Ω 
     squeeze_zero (fun n => (hp n).le) (fun _ => min_le_left _ _) hl,
     fun n => by dsimp [φ]; linarith,?_⟩
   intro n z hz y hy he
-  have hm : z+d n ∈ A n := ⟨z,subset_closure hz,rfl⟩
-  have hw := mem_cthickening_of_dist_le y _ (R n) _ hm (by
-    rw [dist_comm,dist_eq_norm]; exact he.trans (min_le_right _ _))
-  exact (hsub n hw).resolve_right fun h => h hy
+  have hm : z+d n ∈ A n := ⟨z,hz,rfl⟩
+  have hd : dist y (z+d n) ≤ δ n := by rw [dist_comm,dist_eq_norm]; exact he
+  have hw := mem_cthickening_of_dist_le y _ (R n) _ hm (hd.trans (min_le_right _ _))
+  refine (hsub n hw).resolve_right fun hn => hn ?_
+  rw [mem_closedBall]
+  simp only [b.tsupport_eq,mem_closedBall,show b.rOut = r/2 from rfl] at hy
+  rcases hy with h|h
+  · linarith
+  have he' : dist (z+d n) z = t n * ‖v‖ := by
+    rw [add_comm,dist_add_self_left,norm_smul,Real.norm_of_nonneg (ht n).le]
+  linarith [dist_triangle4 y (z+d n) z x,hsmall n,hd.trans (min_le_left _ _)]
 
 end Steklov.Plane

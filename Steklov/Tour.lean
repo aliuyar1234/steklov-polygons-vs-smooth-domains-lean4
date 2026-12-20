@@ -88,8 +88,7 @@ lemma lip (h : ∀ s, ∃ u, HasDerivWithinAt l.γ u (Ici s) s ∧ ‖u‖ = l.d
 
 def loop (h : ∀ s, ∃ u, HasDerivWithinAt l.γ u (Ici s) s ∧ ‖u‖ = l.d^2)
     (hs : ∀ᵐ s ∂volume.restrict period, HasDerivAt l.γ (deriv l.γ s) s ∧ ‖deriv l.γ s‖ = l.d^2) :
-    Loop Ω := ⟨l.d,l.pos,l.γ,l.lip h,hs,by simpa [show -π+2*π = π by ring] using
-      (l.periodic (-π)).symm,l.simple,l.full⟩
+    Loop Ω := ⟨l.d,l.pos,l.γ,l.lip h,hs,l.periodic,l.simple,l.full⟩
 
 end Tour
 

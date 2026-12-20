@@ -140,6 +140,18 @@ private lemma H1Bounds.coordinates (h : H1Bounds Ω) :
   exact ⟨project _ p _ hp K (fun z hz => (both z hz).1),
     project _ q _ hq K (fun z hz => (both z hz).2)⟩
 
+lemma H1Bounds.approximation (h : H1Bounds Ω) (u : H1 Ω) :
+    ∃ v : ℕ → H1 Ω, Tendsto v atTop (𝓝 u) ∧ ∀ n, (v n).val ∈ functions Ω := by
+  obtain ⟨⟨A,ha⟩,_⟩ := h.coordinates
+  obtain ⟨w,rfl⟩ := A.surjective u
+  obtain ⟨v,hv,hl⟩ := mem_closure_iff_seq_limit.mp w.property
+  let z (n) : (triples Ω).topologicalClosure := ⟨v n,Submodule.le_topologicalClosure _ (hv n)⟩
+  have hl' : Tendsto z atTop (𝓝 w) := tendsto_subtype_rng.mpr hl
+  refine ⟨A ∘ z,(A.continuous.tendsto w).comp hl',fun n => ?_⟩
+  obtain ⟨f,hf,hu,hx,_⟩ := hv n
+  rw [Function.comp_apply,ha]
+  exact ⟨f,hf,hu,hx⟩
+
 private lemma match_spaces (E : H1 Ω ≃L[ℝ] pairs Ω) (T : H1 Ω →L[ℝ] Data Ω)
     (he : ∀ u, (E u).val = (u.val.2,T u)) (t : ℝ) :
     Nonempty (H1weak T t ≃ₗ[ℝ] eigenspace Ω t) := by
@@ -161,10 +173,10 @@ private lemma match_spaces (E : H1 Ω ≃L[ℝ] pairs Ω) (T : H1 Ω →L[ℝ] D
       exact h
   exact ⟨(Submodule.equivMapOfInjective L hi _).trans (LinearEquiv.ofEq _ _ hm)⟩
 
-/-- Trace on the area completion is unique. The all-tests eigenspaces are
-linearly equivalent for every parameter, with no scaling of that parameter. -/
-theorem H1Bounds.trace (h : H1Bounds Ω) : ∃ T : H1 Ω →L[ℝ] Data Ω, IsTrace T ∧
-    (∀ S, IsTrace S → S = T) ∧ ∀ t, Nonempty (H1weak T t ≃ₗ[ℝ] eigenspace Ω t) := by
+/-- The map sending a function to its gradient and trace is an isomorphism
+onto the pair completion, also for functions with nonzero mean. -/
+theorem H1Bounds.identify (h : H1Bounds Ω) : ∃ T : H1 Ω →L[ℝ] Data Ω, IsTrace T ∧
+    (∀ S, IsTrace S → S = T) ∧ ∃ E : H1 Ω ≃L[ℝ] pairs Ω, ∀ u, (E u).val = (u.val.2,T u) := by
   obtain ⟨⟨A,ha⟩,⟨B,hb⟩⟩ := h.coordinates
   let E := A.symm.trans B
   let T := (ContinuousLinearMap.snd ℝ (Field Ω) (Data Ω)).comp
@@ -186,19 +198,20 @@ theorem H1Bounds.trace (h : H1Bounds Ω) : ∃ T : H1 Ω →L[ℝ] Data Ω, IsTr
     change ((E u).val.2 : ℂ → ℝ) =ᵐ[edge Ω] f
     rw [← hw,he]
     exact hz
-  refine ⟨T,ht,?_,match_spaces E T hg⟩
+  refine ⟨T,ht,?_,E,hg⟩
   intro S hs
   ext u : 1
-  obtain ⟨w,rfl⟩ := A.surjective u
-  obtain ⟨v,hv,hl⟩ := mem_closure_iff_seq_limit.mp w.property
-  let z (n) : (triples Ω).topologicalClosure := ⟨v n,Submodule.le_topologicalClosure _ (hv n)⟩
-  have hl' : Tendsto z atTop (𝓝 w) := tendsto_subtype_rng.mpr hl
-  have ht' := (A.continuous.tendsto w).comp hl'
-  refine tendsto_nhds_unique (((S.continuous.tendsto _).comp ht').congr fun n => ?_)
-    ((T.continuous.tendsto _).comp ht')
-  obtain ⟨f,hf,hu,hx,hy⟩ := hv n
-  have hv₁ : ((A (z n)).val.1 : ℂ → ℝ) =ᵐ[area Ω] f := by rw [ha]; exact hu
-  have hv₂ : ((A (z n)).val.2 : ℂ → ℂ) =ᵐ[area Ω] gradient f := by rw [ha]; exact hx
-  exact Lp.ext ((hs f hf _ hv₁ hv₂).trans (ht f hf _ hv₁ hv₂).symm)
+  obtain ⟨v,hl,hv⟩ := h.approximation u
+  refine tendsto_nhds_unique (((S.continuous.tendsto _).comp hl).congr fun n => ?_)
+    ((T.continuous.tendsto _).comp hl)
+  obtain ⟨f,hf,hu,hx⟩ := hv n
+  exact Lp.ext ((hs f hf _ hu hx).trans (ht f hf _ hu hx).symm)
+
+/-- Trace on the area completion is unique. The all-tests eigenspaces are
+linearly equivalent for every parameter, with no scaling of that parameter. -/
+theorem H1Bounds.trace (h : H1Bounds Ω) : ∃ T : H1 Ω →L[ℝ] Data Ω, IsTrace T ∧
+    (∀ S, IsTrace S → S = T) ∧ ∀ t, Nonempty (H1weak T t ≃ₗ[ℝ] eigenspace Ω t) := by
+  obtain ⟨T,ht,hu,E,he⟩ := h.identify
+  exact ⟨T,ht,hu,match_spaces E T he⟩
 
 end Steklov.Plane

@@ -72,7 +72,7 @@ namespace Corners
 variable (b : Corners l)
 
 theorem sheets (h : ∀ s ∈ period, (b.c s).Wide a) : Sheets l (splice a l.γ) := by
-  refine ⟨fun s _ => splice_base _ _ s,splice_period _ b.periodic,fun s hs => b.sheet _ _ (h s hs),?_⟩
+  refine ⟨fun s _ => splice_base _ _ s,splice_period _ l.periodic,fun s hs => b.sheet _ _ (h s hs),?_⟩
   have hn : ∀ᵐ s ∂volume.restrict circle, s ∉ b.V :=
     ae_iff.mpr (by simpa using b.V.finite_toSet.measure_zero (volume.restrict circle))
   filter_upwards [hn,ae_restrict_mem measurableSet_Ioo] with s hn hs

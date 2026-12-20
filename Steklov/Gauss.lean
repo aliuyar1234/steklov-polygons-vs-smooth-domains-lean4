@@ -15,24 +15,21 @@ open Set Filter MeasureTheory Real Collar Pole
 open scoped RealInnerProductSpace Topology NNReal
 
 variable {Ω : Set ℂ} {h : ℝ} {F : ℝ → ℝ → Frame} {l : Loop Ω}
-    (c : Tube l h F) {K : ℝ≥0} {f : ℂ → ℝ}
+    (c : Tube l h F) {f : ℂ → ℝ}
 
-private lemma inside_limit (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω)
-    (hf : LipschitzWith K f) (v : ℂ) :
-    Tendsto (fun ε => (∫ z in Ω, fderiv ℝ f z v * c.cut ε z) / ε) (𝓝[>] 0)
-      (𝓝 (∫ z in Ω, fderiv ℝ f z v)) := by
-  let : IsFiniteMeasure (volume.restrict Ω) := isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
+lemma inside_limit (ho : IsOpen Ω) (hf : IntegrableOn f Ω) :
+    Tendsto (fun ε => (∫ z in Ω, f z * c.cut ε z) / ε) (𝓝[>] 0) (𝓝 (∫ z in Ω, f z)) := by
   simp_rw [← integral_div]
-  refine tendsto_integral_filter_of_dominated_convergence (fun _ => K * ‖v‖)
-    (Eventually.of_forall fun ε => (((measurable_D f v).mul
-      (c.radius.min_const ε).continuous.measurable).div_const ε).aestronglyMeasurable) ?_
-      (integrable_const _) ?_
+  refine tendsto_integral_filter_of_dominated_convergence (fun z => ‖f z‖) ?_ ?_ hf.norm ?_
+  · filter_upwards with ε
+    simp_rw [div_eq_mul_inv]
+    exact (hf.aestronglyMeasurable.mul
+      (c.radius.min_const ε).continuous.aestronglyMeasurable).mul aestronglyMeasurable_const
   · filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
     filter_upwards with z
     rw [norm_div,norm_mul,norm_of_nonneg hε.le,
       norm_of_nonneg (show 0 ≤ c.cut ε z from le_min (c.depth z).1 hε.le),div_le_iff₀ hε]
-    exact mul_le_mul ((fderiv ℝ f z).le_of_opNorm_le (norm_fderiv_le_of_lipschitz ℝ hf) v)
-      (min_le_right _ _) (le_min (c.depth z).1 hε.le) (by positivity)
+    exact mul_le_mul_of_nonneg_left (min_le_right _ _) (norm_nonneg _)
   · filter_upwards [ae_restrict_mem ho.measurableSet] with z hz
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [Ioo_mem_nhdsGT ((c.inside z).mp hz)] with ε he
@@ -98,9 +95,13 @@ include c in
 theorem gauss (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω)
     (hf : ∀ z ∈ closure Ω, ContDiffAt ℝ 1 f z) (v : ℂ) :
     (∫ z in Ω, fderiv ℝ f z v) = ∫ s in period, ⟪Complex.I*v,deriv l.γ s⟫ * f (l.γ s) := by
-  obtain ⟨_,hL⟩ := lip_closure hb hf
+  obtain ⟨K,hL⟩ := lip_closure hb hf
   obtain ⟨g,hg,he⟩ := hL.extend_real
-  have ht := c.inside_limit ho hb hg v
+  let : IsFiniteMeasure (volume.restrict Ω) := isFiniteMeasure_restrict.mpr hb.measure_lt_top.ne
+  have hi : IntegrableOn (fun z => fderiv ℝ g z v) Ω :=
+    (integrable_const (K * ‖v‖)).mono' (measurable_D g v).aestronglyMeasurable
+      (.of_forall fun z => (fderiv ℝ g z).le_of_opNorm_le (norm_fderiv_le_of_lipschitz ℝ hg) v)
+  have ht := c.inside_limit ho hi
   have hh : (∫ z in Ω, fderiv ℝ g z v) = ∫ s in period, ⟪Complex.I*v,deriv l.γ s⟫ * g (l.γ s) := by
     refine tendsto_nhds_unique (ht.congr' ?_) (c.outside_limit hg.continuous v)
     filter_upwards [Ioo_mem_nhdsGT c.pos] with ε hε; rw [c.transfer ho hb hg v hε]

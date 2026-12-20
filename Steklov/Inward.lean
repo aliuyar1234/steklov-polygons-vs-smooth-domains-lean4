@@ -73,21 +73,20 @@ lemma sheet_of_regular {s : ℝ} {φ : ℂ → ℂ} (hd : ContDiffAt ℝ 1 φ s)
 
 structure Oval (l : Loop Ω) : Prop where
   smooth : ContDiff ℝ ∞ l.γ
-  periodic : Function.Periodic l.γ (2*π)
   speed : ∀ s, ‖deriv l.γ s‖ = l.d^2
   side : ∀ s, LeftHand Ω (l.γ s) (deriv l.γ s)
 
-lemma Loop.edge_of_periodic (l : Loop Ω) (hp : Function.Periodic l.γ (2*π)) (s : ℝ) :
+lemma Loop.edge_of_periodic (l : Loop Ω) (s : ℝ) :
     l.γ s ∈ frontier Ω := by
   obtain ⟨n,hn⟩ := wrap s
   rw [← ofReal_zsmul,← ofReal_sub,ofReal_re] at hn
-  rw [← hp.sub_zsmul_eq n]; exact l.on_edge (Ico_subset_Icc_self hn)
+  rw [← l.periodic.sub_zsmul_eq n]; exact l.on_edge (Ico_subset_Icc_self hn)
 
 theorem Oval.collar {l : Loop Ω} (a : Oval l) (ho : IsOpen Ω) : SmoothCollar Ω := by
   let γ := (l.d^2)⁻¹ • l.γ
   have hd := pow_pos l.pos 2
   have he (s) : l.γ s = (l.d^2) • γ s := (smul_inv_smul₀ hd.ne' _).symm
-  have hp : Function.Periodic γ (2*π) := fun s => congrArg ((l.d^2)⁻¹ • ·) (a.periodic s)
+  have hp : Function.Periodic γ (2*π) := fun s => congrArg ((l.d^2)⁻¹ • ·) (l.periodic s)
   have hg : ContDiff ℝ ∞ γ := a.smooth.const_smul (l.d^2)⁻¹
   have hv (s) : deriv γ s = (l.d^2)⁻¹ • deriv l.γ s :=
     (((a.smooth.differentiable (by simp) s).hasDerivAt).const_smul (l.d^2)⁻¹).deriv
@@ -101,7 +100,7 @@ theorem Oval.collar {l : Loop Ω} (a : Oval l) (ho : IsOpen Ω) : SmoothCollar �
     intro s _
     have hf := (ht s).self_of_nhds
     refine sheet_of_regular hf.1 hf.det (sends_in (v := deriv l.γ s) hf.1
-      (.of_forall fun t => (hb t).symm ▸ l.edge_of_periodic a.periodic t) ?_ ?_)
+      (.of_forall fun t => (hb t).symm ▸ l.edge_of_periodic t) ?_ ?_)
     · rw [hb]; exact a.side s
     · have hc : core γ s 0 = deriv γ s := by
         rw [core,Finset.sum_eq_single_of_mem 0 (by simp)]

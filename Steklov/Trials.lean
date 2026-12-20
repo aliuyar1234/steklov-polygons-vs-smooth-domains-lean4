@@ -73,7 +73,7 @@ lemma base_value (i : Mode) (hu : u 0 = 1) {s} (hs : s ∈ period) :
     c.wave i u (l.γ s) = trig i s / √π := by
   rw [← c.base s hs,c.value i u hs (left_mem_Icc.mpr c.pos.le),hu,mul_one,div_eq_mul_inv]
 
-private lemma components (i : Mode) (hc : Continuous b) (hu : ∀ t, HasDerivAt u (-b t) t)
+lemma components (i : Mode) (hc : Continuous b) (hu : ∀ t, HasDerivAt u (-b t) t)
     {z : ℂ} (hz : z ∈ c.good) :
     let X := gradient (c.wave i u) (c.φ z)
     let W := F z.re z.im
@@ -98,7 +98,7 @@ private lemma components (i : Mode) (hc : Continuous b) (hu : ∀ t, HasDerivAt 
   · rw [hs]; field_simp
   · rw [hn]; field_simp
 
-private lemma gram (R : ℝ) (x : ℂ) (w : Frame) :
+lemma gram (R : ℝ) (x : ℂ) (w : Frame) :
     R^2 * jac w ^ 2 * ‖x‖^2 = (R*⟪x,w.1⟫)^2*‖w.2‖^2 + (R*⟪x,w.2⟫)^2*‖w.1‖^2 -
       2*(R*⟪x,w.1⟫)*(R*⟪x,w.2⟫)*⟪w.1,w.2⟫ := by
   simp only [Complex.inner,Complex.sq_norm,Complex.normSq_apply,jac]
@@ -135,11 +135,9 @@ lemma pair (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω) (i : Mode) (hc : Conti
   filter_upwards [h,ae_restrict_mem measurableSet_Icc] with s hs hm
   rw [hs,c.base_value i h₀ hm]
 
-include c in
-lemma extensions (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω) (a : Dial Ω)
-    (hg : a.γ = l.γ) : Extensions a h F := by
-  intro j u b h₀ h₁ hc hu
-  have hwave (i : Mode) : ∃ x : Field Ω, (x,a.d • a.axis i) ∈ pairs Ω ∧
+lemma wave_pair (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω) (a : Dial Ω)
+    (hg : a.γ = l.γ) (hc : Continuous b) (hu : ∀ t, HasDerivAt u (-b t) t)
+    (h₀ : u 0 = 1) (i : Mode) : ∃ x : Field Ω, (x,a.d • a.axis i) ∈ pairs Ω ∧
       ⇑x =ᵐ[area Ω] gradient (c.wave i u) := by
     obtain ⟨x,y,hp,hx,hy⟩ := c.pair ho hb i hc hu h₀
     suffices he : y = a.d • a.axis i from ⟨x,he ▸ hp,hx⟩
@@ -153,6 +151,12 @@ lemma extensions (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω) (a : Dial Ω)
       have := a.pos; field_simp; ring
     apply sub_eq_zero.mp; apply (inner_self_eq_zero (𝕜 := ℝ)).mp
     rw [a.integral,hz,mul_zero]
+
+include c in
+lemma extensions (ho : IsOpen Ω) (hb : Bornology.IsBounded Ω) (a : Dial Ω)
+    (hg : a.γ = l.γ) : Extensions a h F := by
+  intro j u b h₀ h₁ hc hu
+  have hwave := c.wave_pair ho hb a hg hc hu h₀
   obtain ⟨x,hx,he⟩ := hwave (0,j)
   obtain ⟨y,hy,hf⟩ := hwave (1,j)
   refine ⟨x,y,hx,hy,?_⟩
